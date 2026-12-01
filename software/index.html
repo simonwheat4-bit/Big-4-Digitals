@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>Hospital &amp; Clinic Management System (HMS) | Big4Digital Healthcare Software</title>
+  <meta name="description" content="Centralized Hospital Management System (HMS) and Clinic software by Big4Digital. Sub-second OPD queue tokens, electronic medical records (EMR), doctor fee splits, multi-session treatment ledgers, and hospital pharmacy batch dispensing."/>
+  <link rel="canonical" href="https://big4digital.com/software/"/>
+  <meta property="og:title" content="Hospital &amp; Clinic Management System (HMS) | Big4Digital Healthcare Software"/>
+  <meta property="og:description" content="Smarter Healthcare. Seamless Hospital Management. Centralized digital healthcare software for clinics and multi-specialty hospitals."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://big4digital.com/software/"/>
+  <meta property="og:image" content="/images/hms-opd-queue-real.png"/>
+  <link href="https://fonts.googleapis.com/" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+  <link href="/css/style.css?v=2.1" rel="stylesheet"/>
+  <link href="/css/responsive.css" rel="stylesheet"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+  <style>
+    /* =========================================================================
+       BIG4DIGITAL CLINIC & HOSPITAL HMS PAGE STYLES
+       Brand Palette: #111111 (near black), #1C1C1C (charcoal), #FF343B (brand red),
+                      #F7F7F5 (off-white), #FFFFFF (pure white)
+       ========================================================================= */
+    :root {
+      --brand-red: #FF343B;
+      --brand-red-hover: #E0282F;
+      --brand-dark: #111111;
+      --brand-charcoal: #1C1C1C;
+      --brand-surface: #171717;
+      --brand-border: rgba(255, 255, 255, 0.1);
+      --brand-light: #F7F7F5;
+      --brand-gray-light: #F0F0EE;
+      --brand-text-muted: #8E8E93;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+      margin: 0;
+      padding: 0;
+      background: #111111;
+      color: #F7F7F5;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Container */
+    .hms-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Section Headers */
+    .hms-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(255, 52, 59, 0.08);
+      border: 1px solid rgba(255, 52, 59, 0.35);
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FF343B;
+      margin-bottom: 18px;
+    }
+
+    .hms-tag .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: #FF343B;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #FF343B;
+    }
+
+    .hms-title-main {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: clamp(28px, 4.5vw, 48px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .hms-sub-main {
+      font-size: clamp(15px, 1.6vw, 17px);
+      line-height: 1.65;
+      max-width: 760px;
+      margin: 0 0 40px;
+    }
+
+    /* Primary and Secondary Buttons */
+    .hms-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FF343B;
+      color: #FFFFFF !important;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 24px rgba(255, 52, 59, 0.35);
+      border: 1px solid #FF343B;
+      cursor: pointer;
+    }
+
+    .hms-btn-primary:hover {
+      background: #E0282F;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(255, 52, 59, 0.5);
+    }
+
+    .hms-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #F7F7F5 !important;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      padding: 14px 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      text-decoration: none;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .hms-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* -------------------------------------------------------------
+       1. HERO SECTION
+       ------------------------------------------------------------- */
+    .hms-hero {
+      position: relative;
+      background: #111111;
+      padding: 160px 0 90px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hms-hero::before {
+      content: "";
+      position: absolute;
+      top: -150px;
+      right: -100px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(255, 52, 59, 0.14) 0%, rgba(17, 17, 17, 0) 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hms-hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hms-hero-copy {
+      z-index: 2;
+    }
+
+    .hms-hero-copy h1 {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: clamp(32px, 5.2vw, 58px);
+      font-weight: 700;
+      line-height: 1.12;
+      color: #FFFFFF;
+      margin: 0 0 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .hms-hero-copy p {
+      font-size: clamp(16px, 1.8vw, 19px);
+      line-height: 1.65;
+      color: #A3A3A3;
+      margin: 0 0 34px;
+      max-width: 620px;
+    }
+
+    .hms-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .hms-trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hms-trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #C0C0C0;
+      font-weight: 500;
+    }
+
+    .hms-trust-item svg {
+      color: #FF343B;
+      flex-shrink: 0;
+    }
+
+    /* Hero Mockup Preview Card */
+    .hms-hero-preview {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hms-mockup-frame {
+      background: #171717;
+      border: 1px solid rgba(255, 52, 59, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 52, 59, 0.15);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .hms-mockup-frame:hover {
+      transform: translateY(-4px);
+    }
+
+    .hms-mockup-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #1F1F1F;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hms-traffic-lights {
+      display: flex;
+      gap: 6px;
+    }
+
+    .hms-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .hms-light.red { background: #FF5F56; }
+    .hms-light.yellow { background: #FFBD2E; }
+    .hms-light.green { background: #27C93F; }
+
+    .hms-portal-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #9E9E9E;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hms-live-dot {
+      width: 7px;
+      height: 7px;
+      background: #27C93F;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #27C93F;
+    }
+
+    .hms-mockup-img-wrap {
+      position: relative;
+      background: #0D0D0D;
+    }
+
+    .hms-mockup-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hms-mockup-overlay-badge {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(17, 17, 17, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 52, 59, 0.35);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* -------------------------------------------------------------
+       2. METRICS STRIP
+       ------------------------------------------------------------- */
+    .hms-metrics-strip {
+      background: #171717;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 40px 0;
+    }
+
+    .hms-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+
+    .hms-metric-box {
+      border-left: 2px solid #FF343B;
+      padding-left: 20px;
+    }
+
+    .hms-metric-value {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: clamp(28px, 3.2vw, 40px);
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .hms-metric-value span {
+      color: #FF343B;
+    }
+
+    .hms-metric-label {
+      font-size: 13px;
+      color: #8E8E93;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* -------------------------------------------------------------
+       3. BOTTLENECKS SOLVED (LIGHT SECTION)
+       ------------------------------------------------------------- */
+    .hms-section-light {
+      background: #F7F7F5;
+      color: #111111;
+      padding: 100px 0;
+    }
+
+    .hms-section-light .hms-title-main {
+      color: #111111;
+    }
+
+    .hms-section-light .hms-sub-main {
+      color: #555555;
+    }
+
+    .hms-bottlenecks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .hms-card-light {
+      background: #FFFFFF;
+      border: 1px solid #E5E5E0;
+      border-radius: 14px;
+      padding: 32px 28px;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hms-card-light:hover {
+      border-color: #FF343B;
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.06);
+    }
+
+    .hms-card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(255, 52, 59, 0.08);
+      border: 1px solid rgba(255, 52, 59, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #FF343B;
+      margin-bottom: 20px;
+    }
+
+    .hms-card-light h3 {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111111;
+      margin: 0 0 10px;
+      line-height: 1.3;
+    }
+
+    .hms-card-light p {
+      font-size: 14px;
+      color: #666666;
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+
+    .hms-solution-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #FF343B;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* -------------------------------------------------------------
+       4. 8 VERIFIED CORE MODULES (DARK SECTION)
+       ------------------------------------------------------------- */
+    .hms-section-dark {
+      background: #111111;
+      color: #F7F7F5;
+      padding: 100px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hms-modules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .hms-module-card {
+      background: #1C1C1C;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 28px 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hms-module-card:hover {
+      border-color: rgba(255, 52, 59, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .hms-module-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      transition: background 0.3s ease;
+    }
+
+    .hms-module-card:hover::after {
+      background: #FF343B;
+    }
+
+    .hms-module-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #FF343B;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .hms-module-card h3 {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 10px;
+      line-height: 1.3;
+    }
+
+    .hms-module-card p {
+      font-size: 13px;
+      color: #9E9E9E;
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+
+    .hms-module-bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 14px;
+    }
+
+    .hms-module-bullets li {
+      font-size: 12px;
+      color: #B5B5B5;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hms-module-bullets li svg {
+      color: #FF343B;
+      flex-shrink: 0;
+    }
+
+    /* -------------------------------------------------------------
+       5. 4-STEP CLINICAL PATIENT WORKFLOW (LIGHT SECTION)
+       ------------------------------------------------------------- */
+    .hms-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .hms-step-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E5E0;
+      border-radius: 14px;
+      padding: 30px 24px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .hms-step-card:hover {
+      border-color: #FF343B;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .hms-step-badge {
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      line-height: 38px;
+      text-align: center;
+      background: #111111;
+      color: #FFFFFF;
+      font-family: 'Funnel Display', sans-serif;
+      font-weight: 700;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hms-step-card:hover .hms-step-badge {
+      background: #FF343B;
+    }
+
+    .hms-step-card h3 {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111111;
+      margin: 0 0 10px;
+    }
+
+    .hms-step-card p {
+      font-size: 13px;
+      color: #666666;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* -------------------------------------------------------------
+       6. COMPARISON MATRIX (DARK SECTION)
+       ------------------------------------------------------------- */
+    .hms-table-wrap {
+      overflow-x: auto;
+      background: #171717;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .hms-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+      min-width: 650px;
+    }
+
+    .hms-compare-table th {
+      padding: 18px 24px;
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hms-compare-table th.brand-col {
+      background: rgba(255, 52, 59, 0.08);
+      color: #FF343B;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .hms-compare-table td {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #B5B5B5;
+    }
+
+    .hms-compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hms-compare-table td.feature-title {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .hms-compare-table td.brand-col {
+      background: rgba(255, 52, 59, 0.04);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .status-check {
+      color: #27C93F;
+      font-weight: bold;
+    }
+
+    .status-cross {
+      color: #FF5F56;
+      font-weight: bold;
+    }
+
+    /* -------------------------------------------------------------
+       7. PRICING SECTION (LIGHT SECTION)
+       ------------------------------------------------------------- */
+    .hms-pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .hms-plan-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E5E0;
+      border-radius: 16px;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .hms-plan-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .hms-plan-card.featured {
+      border: 2px solid #FF343B;
+      box-shadow: 0 16px 40px rgba(255, 52, 59, 0.12);
+    }
+
+    .hms-plan-ribbon {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FF343B;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .hms-plan-name {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #111111;
+      margin: 0 0 8px;
+    }
+
+    .hms-plan-desc {
+      font-size: 13px;
+      color: #666666;
+      line-height: 1.5;
+      margin: 0 0 24px;
+    }
+
+    .hms-plan-price {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: #111111;
+      margin: 0 0 6px;
+    }
+
+    .hms-plan-price span {
+      font-size: 15px;
+      font-weight: 500;
+      color: #888888;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .hms-plan-terms {
+      font-size: 12px;
+      color: #888888;
+      margin: 0 0 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #EAEAEA;
+    }
+
+    .hms-plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 32px;
+      flex-grow: 1;
+    }
+
+    .hms-plan-features li {
+      font-size: 13px;
+      color: #444444;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hms-plan-features li svg {
+      color: #FF343B;
+      flex-shrink: 0;
+    }
+
+    .hms-plan-card .hms-btn-primary,
+    .hms-plan-card .hms-btn-secondary {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hms-plan-card .hms-btn-secondary {
+      background: #F7F7F5;
+      color: #111111 !important;
+      border-color: #DCDCD8;
+    }
+
+    .hms-plan-card .hms-btn-secondary:hover {
+      background: #EBEBE8;
+    }
+
+    /* -------------------------------------------------------------
+       8. FAQ ACCORDION (DARK SECTION)
+       ------------------------------------------------------------- */
+    .hms-faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .hms-faq-item {
+      background: #171717;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.25s ease;
+    }
+
+    .hms-faq-item:hover {
+      border-color: rgba(255, 52, 59, 0.3);
+    }
+
+    .hms-faq-question {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hms-faq-question span {
+      color: #FF343B;
+    }
+
+    .hms-faq-answer {
+      font-size: 14px;
+      color: #9E9E9E;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* -------------------------------------------------------------
+       9. FINAL ENTERPRISE CTA
+       ------------------------------------------------------------- */
+    .hms-cta-section {
+      background: radial-gradient(circle at 50% 30%, rgba(255, 52, 59, 0.16) 0%, #111111 70%);
+      padding: 100px 0;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hms-cta-box {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hms-cta-box h2 {
+      font-family: 'Funnel Display', sans-serif;
+      font-size: clamp(30px, 4.5vw, 48px);
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 18px;
+    }
+
+    .hms-cta-box p {
+      font-size: 16px;
+      color: #A3A3A3;
+      line-height: 1.65;
+      margin: 0 0 36px;
+    }
+
+    .hms-cta-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* -------------------------------------------------------------
+       RESPONSIVE BREAKPOINTS
+       ------------------------------------------------------------- */
+    @media (max-width: 1150px) {
+      .hms-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .hms-modules-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hms-steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hms-pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .hms-faq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hms-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hms-bottlenecks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hms-hero {
+        padding-top: 110px;
+      }
+      .hms-hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hms-btn-primary, .hms-btn-secondary {
+        justify-content: center;
+        width: 100%;
+      }
+      .hms-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .hms-modules-grid {
+        grid-template-columns: 1fr;
+      }
+      .hms-steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       CANONICAL SITE HEADER / NAVBAR (DESKTOP & MOBILE COMPLIANT)
+       ========================================================= -->
+  <header class="navbar">
+    <a class="logo" href="/">
+      <img alt="Big4Digital" src="/images/Logo01.png" width="144" height="48" style="height: 48px; width: auto; max-height: 48px;"/>
+    </a>
+    <!-- DESKTOP NAV -->
+    <nav class="desktop-nav">
+      <!-- HOME -->
+      <a class="nav-link" href="/">Home</a>
+      <!-- ABOUT US -->
+      <a class="nav-link" href="/about-us.html">About Us</a>
+      <!-- SERVICES DROPDOWN -->
+      <div class="nav-item dropdown">
+        <button class="nav-link dropdown-toggle" type="button" aria-expanded="false" aria-haspopup="true">
+          Services <span class="nav-arrow">&#9662;</span>
+        </button>
+        <div class="dropdown-menu">
+          <!-- 01 Digital & Creative -->
+          <div class="dropdown-submenu">
+            <a class="submenu-parent" href="/digital-creative.html">
+              <span>Digital &amp; Creative</span>
+              <span class="submenu-arrow">&rsaquo;</span>
+            </a>
+            <div class="submenu-dropdown">
+              <a href="/digital-marketing.html">Digital Marketing</a>
+              <a href="/seo.html">SEO</a>
+              <a href="/social-media-management.html">Social Media Management</a>
+              <a href="/website-development.html">Website Development</a>
+              <a href="/digital-advertising.html">Digital Advertising / Meta Ads</a>
+              <a href="/graphic-design.html">Graphic Design</a>
+              <a href="/video-production.html">Video Production</a>
+              <a href="/ugc-content-creation.html">UGC Content Creation</a>
+              <a href="/pr-management.html">PR Management</a>
+            </div>
+          </div>
+
+          <!-- 02 Advisory & Finance -->
+          <div class="dropdown-submenu">
+            <a class="submenu-parent" href="/advisory-finance.html">
+              <span>Advisory &amp; Finance</span>
+              <span class="submenu-arrow">&rsaquo;</span>
+            </a>
+            <div class="submenu-dropdown">
+              <a href="/business-consultancy.html">Business Consultancy</a>
+              <a href="/investment-advisory.html">Investment Advisory</a>
+              <a href="/valuation-services.html">Valuation Services</a>
+              <a href="/financial-advisory.html">Financial Advisory</a>
+              <a href="/financial-reporting.html">Financial Reporting</a>
+              <a href="/tax-return-filing.html">Tax Return Filing</a>
+              <a href="/corporate-legal-filings.html">Corporate &amp; Legal Filings</a>
+              <a href="/regulatory-compliance.html">Regulatory Compliance</a>
+            </div>
+          </div>
+
+          <!-- 03 Sustainability & ESG -->
+          <div class="dropdown-submenu">
+            <a class="submenu-parent" href="/sustainability-esg.html">
+              <span>Sustainability &amp; ESG</span>
+              <span class="submenu-arrow">&rsaquo;</span>
+            </a>
+            <div class="submenu-dropdown">
+              <a href="/sustainability-reporting.html">Sustainability Reporting</a>
+              <a href="/esg-advisory.html">ESG Advisory</a>
+              <a href="/climate-ghg-advisory.html">Climate &amp; GHG Advisory</a>
+              <a href="/sustainability-strategy.html">Sustainability Strategy</a>
+              <a href="/capacity-building-training.html">Capacity Building &amp; Training</a>
+            </div>
+          </div>
+
+          <!-- 04 People & Organisation -->
+          <div class="dropdown-submenu">
+            <a class="submenu-parent" href="/people-organisation.html">
+              <span>People &amp; Organisation</span>
+              <span class="submenu-arrow">&rsaquo;</span>
+            </a>
+            <div class="submenu-dropdown">
+              <a href="/organisational-development.html">Organisational Development</a>
+              <a href="/hr-advisory.html">HR Advisory</a>
+              <a href="/recruitment-services.html">Recruitment Services</a>
+              <a href="/training-capacity-building.html">Training &amp; Capacity Building</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- OUR CLIENTS -->
+      <a class="nav-link" href="/our-clients.html">Our Clients</a>
+      <!-- SOFTWARE DROPDOWN (ACTIVE & EXCLUSIVELY CLINIC HMS) -->
+      <div class="nav-item dropdown">
+        <button class="nav-link dropdown-toggle active" type="button" aria-expanded="false" aria-haspopup="true" style="color: #FF343B; font-weight: 600;">
+          Software <span class="nav-arrow">&#9662;</span>
+        </button>
+        <div class="dropdown-menu">
+          <a href="/software/" style="color: #FF343B; font-weight: 600;">Clinic &amp; Hospital HMS</a>
+          <a href="/software/portal/?sector=CLINIC_HMS" style="border-top: 1px solid rgba(255,255,255,0.08); color: #FF343B; font-weight: 600;">Launch Live Portal &rarr;</a>
+        </div>
+      </div>
+      <!-- BLOG -->
+      <a class="nav-link" href="/blog.html">Blog</a>
+      <!-- CONTACT -->
+      <a class="nav-link" href="/contact-us.html">Contact</a>
+    </nav>
+    <!-- RIGHT ACTIONS -->
+    <div class="nav-actions">
+      <a class="touch-btn" href="/contact-us.html">Get in Touch</a>
+      <button aria-label="Open menu" class="burger" id="burgerButton" type="button">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CANONICAL FULLSCREEN MOBILE MENU OVERLAY
+       ========================================================= -->
+  <div class="fullscreen-menu" id="fullscreenMenu">
+    <div class="menu-image">
+      <img alt="Big4Digital Creative Artwork" src="/images/about-banner.jpg"/>
+    </div>
+    <div class="menu-content">
+      <div class="menu-header">
+        <a class="menu-logo" href="/">
+          <img alt="Big4Digital" src="/images/Logo01.png" width="144" height="48" style="height: 44px; width: auto; max-height: 44px;"/>
+        </a>
+        <button aria-label="Close menu" class="menu-close" id="menuClose" type="button">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+      <nav class="burger-navigation">
+        <div class="burger-nav-item">
+          <a class="burger-nav-link" href="/">
+            <small>01/</small>
+            <span>Home</span>
+          </a>
+        </div>
+        <div class="burger-nav-item">
+          <a class="burger-nav-link" href="/about-us.html">
+            <small>02/</small>
+            <span>About Us</span>
+          </a>
+        </div>
+        <div class="burger-nav-item has-dropdown">
+          <button class="burger-nav-link burger-accordion-trigger" type="button" aria-expanded="false">
+            <small>03/</small>
+            <span>Services</span>
+            <i class="burger-arrow">&#8964;</i>
+          </button>
+          <div class="burger-submenu">
+            <div class="burger-subitem">
+              <div class="burger-subitem-header">
+                <a class="burger-subitem-link" href="/digital-creative.html">Digital &amp; Creative</a>
+                <button class="burger-sub-toggle" type="button" aria-label="Toggle Digital &amp; Creative submenu">&rsaquo;</button>
+              </div>
+              <div class="burger-nested-dropdown">
+                <a href="/digital-marketing.html">Digital Marketing</a>
+                <a href="/seo.html">SEO (Search Engine Optimization)</a>
+                <a href="/social-media-management.html">Social Media Management</a>
+                <a href="/website-development.html">Website Development</a>
+                <a href="/digital-advertising.html">Digital Advertising / Meta Ads</a>
+                <a href="/graphic-design.html">Graphic Design</a>
+                <a href="/video-production.html">Video Production</a>
+                <a href="/ugc-content-creation.html">UGC Content Creation</a>
+                <a href="/pr-management.html">PR Management</a>
+              </div>
+            </div>
+            <div class="burger-subitem">
+              <div class="burger-subitem-header">
+                <a class="burger-subitem-link" href="/advisory-finance.html">Advisory &amp; Finance</a>
+                <button class="burger-sub-toggle" type="button" aria-label="Toggle Advisory &amp; Finance submenu">&rsaquo;</button>
+              </div>
+              <div class="burger-nested-dropdown">
+                <a href="/business-consultancy.html">Business Consultancy</a>
+                <a href="/investment-advisory.html">Investment Advisory</a>
+                <a href="/valuation-services.html">Valuation Services</a>
+                <a href="/financial-advisory.html">Financial Advisory</a>
+                <a href="/financial-reporting.html">Financial Reporting</a>
+                <a href="/tax-return-filing.html">Tax Return Filing</a>
+                <a href="/corporate-legal-filings.html">Corporate &amp; Legal Filings</a>
+                <a href="/regulatory-compliance.html">Regulatory Compliance</a>
+              </div>
+            </div>
+            <div class="burger-subitem">
+              <div class="burger-subitem-header">
+                <a class="burger-subitem-link" href="/sustainability-esg.html">Sustainability &amp; ESG</a>
+                <button class="burger-sub-toggle" type="button" aria-label="Toggle Sustainability &amp; ESG submenu">&rsaquo;</button>
+              </div>
+              <div class="burger-nested-dropdown">
+                <a href="/sustainability-reporting.html">Sustainability Reporting</a>
+                <a href="/esg-advisory.html">ESG Advisory</a>
+                <a href="/climate-ghg-advisory.html">Climate &amp; GHG Advisory</a>
+                <a href="/sustainability-strategy.html">Sustainability Strategy</a>
+                <a href="/capacity-building-training.html">Capacity Building &amp; Training</a>
+              </div>
+            </div>
+            <div class="burger-subitem">
+              <div class="burger-subitem-header">
+                <a class="burger-subitem-link" href="/people-organisation.html">People &amp; Organisation</a>
+                <button class="burger-sub-toggle" type="button" aria-label="Toggle People &amp; Organisation submenu">&rsaquo;</button>
+              </div>
+              <div class="burger-nested-dropdown">
+                <a href="/organisational-development.html">Organisational Development</a>
+                <a href="/hr-advisory.html">HR Advisory</a>
+                <a href="/recruitment-services.html">Recruitment Services</a>
+                <a href="/training-capacity-building.html">Training &amp; Capacity Building</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="burger-nav-item">
+          <a class="burger-nav-link" href="/our-clients.html">
+            <small>04/</small>
+            <span>Our Clients</span>
+          </a>
+        </div>
+        <div class="burger-nav-item has-dropdown">
+          <button class="burger-nav-link burger-accordion-trigger" type="button" aria-expanded="false" style="color: #FF343B;">
+            <small>05/</small>
+            <span>Software</span>
+            <i class="burger-arrow">&#8964;</i>
+          </button>
+          <div class="burger-submenu">
+            <div class="burger-subitem">
+              <a class="burger-subitem-link" href="/software/" style="color: #FF343B; font-weight: 600;">Clinic &amp; Hospital HMS</a>
+            </div>
+            <div class="burger-subitem">
+              <a class="burger-subitem-link" href="/software/portal/?sector=CLINIC_HMS" style="color: #FF343B; font-weight: 600;">Launch Live Portal &rarr;</a>
+            </div>
+          </div>
+        </div>
+        <div class="burger-nav-item">
+          <a class="burger-nav-link" href="/blog.html">
+            <small>06/</small>
+            <span>Blog</span>
+          </a>
+        </div>
+        <div class="burger-nav-item">
+          <a class="burger-nav-link" href="/contact-us.html">
+            <small>07/</small>
+            <span>Contact</span>
+          </a>
+        </div>
+      </nav>
+      <div class="menu-footer">
+        <p class="menu-tagline">Innovative digital marketing, advisory, ESG strategies and enterprise healthcare software solutions.</p>
+        <div class="menu-contact-info">
+          <a href="tel:+923463579955">+92 346 3579955</a>
+          <a href="mailto:big4digitaladvisory@gmail.com">big4digitaladvisory@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 1: HERO SECTION
+       ========================================================= -->
+  <section class="hms-hero">
+    <div class="hms-container">
+      <div class="hms-hero-grid">
+        <div class="hms-hero-copy">
+          <div class="hms-tag">
+            <span class="pulse-dot"></span>
+            BIG4DIGITAL HEALTHCARE SOFTWARE
+          </div>
+          <h1>Smarter Healthcare. Seamless Hospital Management.</h1>
+          <p>Manage your clinic or hospital through a centralized digital management platform designed to simplify daily operations and healthcare administration.</p>
+          
+          <div class="hms-hero-actions">
+            <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-primary">
+              Launch HMS Portal
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <a href="/contact-us.html" class="hms-btn-secondary">
+              Book a Personalized Demo
+            </a>
+          </div>
+
+          <div class="hms-trust-badges">
+            <div class="hms-trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Zero Setup Fees
+            </div>
+            <div class="hms-trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Instant Cloud Sync
+            </div>
+            <div class="hms-trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              100% Audited Z-Reports
+            </div>
+            <div class="hms-trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Multi-Counter Support
+            </div>
+          </div>
+        </div>
+
+        <div class="hms-hero-preview">
+          <div class="hms-mockup-frame">
+            <div class="hms-mockup-titlebar">
+              <div class="hms-traffic-lights">
+                <div class="hms-light red"></div>
+                <div class="hms-light yellow"></div>
+                <div class="hms-light green"></div>
+              </div>
+              <div class="hms-portal-status">
+                <span class="hms-live-dot"></span>
+                <span>HMS WORKSPACE &bull; SECTOR: CLINIC_HMS</span>
+              </div>
+            </div>
+            <div class="hms-mockup-img-wrap">
+              <img src="/images/hms-opd-queue-real.png" alt="Big4Digital Clinic &amp; Hospital Management System live interface" width="800" height="520" loading="eager"/>
+              <div class="hms-mockup-overlay-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF343B" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Live OPD Queue &amp; Patient Checkout System</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: METRICS STRIP
+       ========================================================= -->
+  <section class="hms-metrics-strip">
+    <div class="hms-container">
+      <div class="hms-metrics-grid">
+        <div class="hms-metric-box">
+          <div class="hms-metric-value">&lt; <span>2.5s</span></div>
+          <p class="hms-metric-label">OPD Queue Token &amp; Slip Dispensing Speed</p>
+        </div>
+        <div class="hms-metric-box">
+          <div class="hms-metric-value"><span>100%</span></div>
+          <p class="hms-metric-label">4-Digit Security PIN Anti-Fraud Discount Protection</p>
+        </div>
+        <div class="hms-metric-box">
+          <div class="hms-metric-value"><span>0</span></div>
+          <p class="hms-metric-label">Unrecorded Treatment Installment Dues &amp; Discrepancies</p>
+        </div>
+        <div class="hms-metric-box">
+          <div class="hms-metric-value"><span>24/7</span></div>
+          <p class="hms-metric-label">Real-Time Cloud Synchronization &amp; Offline Continuity</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: BOTTLENECKS SOLVED (LIGHT SECTION)
+       ========================================================= -->
+  <section class="hms-section-light">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        OPERATIONAL BOTTLENECKS ELIMINATED
+      </div>
+      <h2 class="hms-title-main">Built to Solve Real Clinical &amp; Hospital Inefficiencies</h2>
+      <p class="hms-sub-main">Paper logbooks, fragmented spreadsheets, and legacy desktop software introduce revenue leakage, waiting room chaos, and inventory disputes. Big4Digital HMS establishes total administrative control.</p>
+
+      <div class="hms-bottlenecks-grid">
+        <!-- Bottleneck 1 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128101;</div>
+            <h3>Overcrowded Waiting Rooms &amp; Token Chaos</h3>
+            <p>Manual paper slips lead to patient confusion, unfair queue jumping, and reception congestion during peak consultation hours.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: Automated thermal queue tokens with estimated consultation wait times.
+          </div>
+        </div>
+
+        <!-- Bottleneck 2 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128203;</div>
+            <h3>Lost Multi-Session Treatment Dues</h3>
+            <p>Dental procedures, aesthetic treatments, and physiotherapy courses spread across weeks often lose track of partial deposits and pending balances.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: Dedicated treatment ledgers with installment tracking and automatic balance alerts.
+          </div>
+        </div>
+
+        <!-- Bottleneck 3 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128274;</div>
+            <h3>Unauthorized Staff Discount Leakage</h3>
+            <p>Front-desk personnel applying arbitrary discounts or modifying service charges without administrator awareness leads to silent revenue loss.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: Mandatory 4-digit administrator PIN override on all discounts and concessions.
+          </div>
+        </div>
+
+        <!-- Bottleneck 4 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128209;</div>
+            <h3>Fragmented Patient Medical Histories</h3>
+            <p>Physical paper files get misplaced, forcing doctors to re-interview patients and leading to dangerous oversights with allergies and medications.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: Centralized Electronic Medical Records (EMR) with instant QR code patient identification.
+          </div>
+        </div>
+
+        <!-- Bottleneck 5 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128181;</div>
+            <h3>End-of-Day Cash Drawer Shortages</h3>
+            <p>Discrepancies between cash collected, card swipes, and digital payments leave clinic owners spending hours doing manual math at closing.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: One-click automated Z-Reports categorizing cash, cards, bank transfers, and digital wallets.
+          </div>
+        </div>
+
+        <!-- Bottleneck 6 -->
+        <div class="hms-card-light">
+          <div>
+            <div class="hms-card-icon">&#128138;</div>
+            <h3>Pharmacy Inventory Leakage &amp; Expiries</h3>
+            <p>Dispensing medications without tracking batch numbers causes expired medicines on shelves and unrecorded dispensary shrinkages.</p>
+          </div>
+          <div class="hms-solution-tag">
+            <span>&check;</span> Solution: Real-time batch-expiry tracking with automated strip-to-tablet dispensing deductions.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: 8 CORE VERIFIED HMS MODULES (DARK SECTION)
+       ========================================================= -->
+  <section class="hms-section-dark">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        HEALTHCARE PLATFORM MODULES
+      </div>
+      <h2 class="hms-title-main">Comprehensive Clinical &amp; Hospital Modules</h2>
+      <p class="hms-sub-main">Every module is tested and verified directly within the Big4Digital HMS engine, giving your medical staff a unified operational dashboard.</p>
+
+      <div class="hms-modules-grid">
+        <!-- Module 1 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 01</div>
+          <h3>Patient Registration &amp; EMR/EHR</h3>
+          <p>Instant patient check-in with complete demographic records, emergency contacts, recorded vitals, documented drug allergies, and past clinical diagnoses.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Instant QR Patient Health ID</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Document &amp; Lab Report Attachments</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Chronic Condition &amp; Allergy Flags</li>
+          </ul>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 02</div>
+          <h3>Digital OPD Queue &amp; Token Slips</h3>
+          <p>Streamlined outpatient triage. Generate thermal queue tickets, assign patient priority, and route cases automatically to available consultation rooms.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 80mm &amp; 58mm Thermal Token Slips</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Live Counter Queue Management</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Automated Wait Time Estimation</li>
+          </ul>
+        </div>
+
+        <!-- Module 3 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 03</div>
+          <h3>Doctor Scheduling &amp; Fee Splits</h3>
+          <p>Maintain specialist rosters, manage appointment slots, and automatically calculate clinic vs. visiting consultant revenue splits without manual spreadsheets.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Configurable Percentage &amp; Flat Splits</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Duty Shift &amp; Availability Timers</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Doctor Payout Summary Ledgers</li>
+          </ul>
+        </div>
+
+        <!-- Module 4 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 04</div>
+          <h3>Treatment Catalog &amp; Dues Ledgers</h3>
+          <p>Catalog dental, dermatological, aesthetic, and surgical procedures with predefined costs. Track deposits, completed sessions, and outstanding patient dues.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Session Treatment Packages</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Installment Payment Schedules</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Outstanding Balance Reminders</li>
+          </ul>
+        </div>
+
+        <!-- Module 5 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 05</div>
+          <h3>In-House Hospital Pharmacy</h3>
+          <p>Direct dispensing from the doctor's prescription. Manage tablet, strip, and box conversions with real-time stock alerts and batch expiry quarantining.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Batch Number &amp; Expiry Tracking</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Automatic Strip-to-Tablet Conversion</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Low Stock Threshold Notifications</li>
+          </ul>
+        </div>
+
+        <!-- Module 6 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 06</div>
+          <h3>Clinical Billing &amp; Anti-Fraud PIN</h3>
+          <p>Consolidated bills combining OPD consults, pharmacy medicines, lab tests, and procedures. All discounts are locked behind a 4-digit administrator security PIN.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 4-Digit Security PIN Discount Lock</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Split Payment (Cash / Card / Transfer)</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Direct WhatsApp Digital E-Slips</li>
+          </ul>
+        </div>
+
+        <!-- Module 7 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 07</div>
+          <h3>Cash Reconciliation (Z-Reports)</h3>
+          <p>Automate end-of-day register closing. The system audits opening cash drawers, total billing transactions, expenses paid, and expected cash totals instantly.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Shift-Wise &amp; Daily Z-Report Closing</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Drawer Discrepancy Auditing</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> PDF &amp; Thermal Audit Printouts</li>
+          </ul>
+        </div>
+
+        <!-- Module 8 -->
+        <div class="hms-module-card">
+          <div class="hms-module-num">MODULE 08</div>
+          <h3>Multi-Branch &amp; Offline Continuity</h3>
+          <p>Operate standalone clinics or connected hospital branches with centralized administrative visibility. Keep functioning even if local internet drops.</p>
+          <ul class="hms-module-bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Role-Based Access (Doctor/Nurse/Admin)</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Offline Local Cache Auto-Sync</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Center Head-Office Analytics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5: 4-STEP CLINICAL PATIENT WORKFLOW (LIGHT SECTION)
+       ========================================================= -->
+  <section class="hms-section-light">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        SEAMLESS CLINICAL JOURNEY
+      </div>
+      <h2 class="hms-title-main">The 4-Step Patient Care Workflow</h2>
+      <p class="hms-sub-main">From initial reception check-in to post-consultation billing, every department moves in complete synchrony.</p>
+
+      <div class="hms-steps-grid">
+        <!-- Step 1 -->
+        <div class="hms-step-card">
+          <div class="hms-step-badge">01</div>
+          <h3>Check-In &amp; Token</h3>
+          <p>Reception registers the patient in seconds or scans their existing QR Health Card, dispensing a numbered OPD queue slip with department routing.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="hms-step-card">
+          <div class="hms-step-badge">02</div>
+          <h3>Doctor Consultation</h3>
+          <p>The doctor reviews the patient's past medical history, records current vitals, logs diagnoses, and prescribes medications directly into the EMR.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="hms-step-card">
+          <div class="hms-step-badge">03</div>
+          <h3>Procedure &amp; Pharmacy</h3>
+          <p>Clinical procedures or nursing treatments are logged to the patient's dues ledger, while prescribed medicines appear instantly at the in-house dispensary.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="hms-step-card">
+          <div class="hms-step-badge">04</div>
+          <h3>Consolidated Billing</h3>
+          <p>The patient completes checkout at the front desk. Fees, medicines, and procedures consolidate into one invoice with thermal printout and WhatsApp e-receipt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 6: COMPARISON MATRIX (DARK SECTION)
+       ========================================================= -->
+  <section class="hms-section-dark">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        HEAD-TO-HEAD AUDIT
+      </div>
+      <h2 class="hms-title-main">Traditional Hospital Software vs. Big4Digital Cloud HMS</h2>
+      <p class="hms-sub-main">Evaluate how our modern cloud infrastructure outperforms legacy desktop software and fragmented manual systems.</p>
+
+      <div class="hms-table-wrap">
+        <table class="hms-compare-table">
+          <thead>
+            <tr>
+              <th>Operational Capability</th>
+              <th>Legacy Desktop Software / Paper</th>
+              <th class="brand-col">Big4Digital Cloud HMS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="feature-title">OPD Queue &amp; Token Speed</td>
+              <td>Manual paper logbook or slow 45s form fill</td>
+              <td class="brand-col"><span class="status-check">&check;</span> Under 2.5s instant thermal token generation</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Discount Fraud Protection</td>
+              <td><span class="status-cross">&cross;</span> None. Staff can adjust bills unchecked</td>
+              <td class="brand-col"><span class="status-check">&check;</span> 4-Digit Administrator PIN lockout on overrides</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Multi-Session Treatment Tracking</td>
+              <td><span class="status-cross">&cross;</span> Manual register notes; frequent lost balances</td>
+              <td class="brand-col"><span class="status-check">&check;</span> Automated installment ledgers with dues tracking</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Hospital Pharmacy Integration</td>
+              <td>Separate standalone POS requiring duplicate entry</td>
+              <td class="brand-col"><span class="status-check">&check;</span> Real-time prescription sync with batch-expiry tracking</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Daily Cash Closing (Z-Reports)</td>
+              <td>1-2 hours of manual receipt counting and math</td>
+              <td class="brand-col"><span class="status-check">&check;</span> One-click automated Z-Report with cash/card breakdown</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Multi-Branch Cloud Access</td>
+              <td><span class="status-cross">&cross;</span> Locked to a single physical computer tower</td>
+              <td class="brand-col"><span class="status-check">&check;</span> Centralized cloud dashboard with offline cache resilience</td>
+            </tr>
+            <tr>
+              <td class="feature-title">Patient Receipt Delivery</td>
+              <td>Paper thermal slips only</td>
+              <td class="brand-col"><span class="status-check">&check;</span> Thermal print + Free instant WhatsApp PDF receipts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 7: PRICING PLANS (LIGHT SECTION)
+       ========================================================= -->
+  <section class="hms-section-light" id="pricing">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        TRANSPARENT PRICING
+      </div>
+      <h2 class="hms-title-main">Simple, Predictable Hospital SaaS Licensing</h2>
+      <p class="hms-sub-main">Zero setup fees. Zero hidden maintenance contracts. Choose the subscription model that fits your healthcare facility's size.</p>
+
+      <div class="hms-pricing-grid">
+        <!-- Plan 1 -->
+        <div class="hms-plan-card">
+          <div>
+            <div class="hms-plan-name">Starter Clinic</div>
+            <p class="hms-plan-desc">Ideal for solo practitioners, private OPD consult clinics, and dental studios.</p>
+            <div class="hms-plan-price">PKR 7,999 <span>/ month</span></div>
+            <div class="hms-plan-terms">Billed monthly &bull; Cancel anytime</div>
+            <ul class="hms-plan-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Single Doctor &amp; 1 Reception Counter</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Digital OPD Queue &amp; Token Slips</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Patient EMR &amp; History Tracking</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Thermal Clinical Billing</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Standard WhatsApp E-Slips</li>
+            </ul>
+          </div>
+          <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-secondary">Launch 3-Day Trial</a>
+        </div>
+
+        <!-- Plan 2 (Featured) -->
+        <div class="hms-plan-card featured">
+          <div class="hms-plan-ribbon">MOST POPULAR HOSPITAL PLAN</div>
+          <div>
+            <div class="hms-plan-name">Professional Hospital</div>
+            <p class="hms-plan-desc">For polyclinics, aesthetic centers, and mid-sized healthcare facilities.</p>
+            <div class="hms-plan-price">PKR 14,999 <span>/ month</span></div>
+            <div class="hms-plan-terms">Annual billing available with 2 months free</div>
+            <ul class="hms-plan-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Up to 5 Doctors &amp; 3 Reception Counters</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Doctor Fee Revenue Split Calculations</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Session Treatment Dues Ledgers</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> In-House Pharmacy Batch Expiry Dispensing</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 4-Digit Security PIN Anti-Fraud Discounts</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Automated Daily Z-Reports</li>
+            </ul>
+          </div>
+          <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-primary">Launch 3-Day Trial</a>
+        </div>
+
+        <!-- Plan 3 -->
+        <div class="hms-plan-card">
+          <div>
+            <div class="hms-plan-name">Enterprise Network</div>
+            <p class="hms-plan-desc">For multi-branch hospital systems, clinical chains, and health networks.</p>
+            <div class="hms-plan-price">Custom <span>Enterprise</span></div>
+            <div class="hms-plan-terms">Tailored SLA &amp; dedicated cloud hosting</div>
+            <ul class="hms-plan-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Doctors, Counters &amp; Branches</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Centralized Warehouse &amp; Pharmacy Transfer</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Custom Lab &amp; Diagnostic API Integrations</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Dedicated Account Manager &amp; On-Site Training</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 99.9% Uptime Guarantee with Custom SLA</li>
+            </ul>
+          </div>
+          <a href="/contact-us.html" class="hms-btn-secondary">Contact Enterprise Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 8: FAQ ACCORDION (DARK SECTION)
+       ========================================================= -->
+  <section class="hms-section-dark">
+    <div class="hms-container">
+      <div class="hms-tag">
+        <span class="pulse-dot"></span>
+        FREQUENTLY ASKED QUESTIONS
+      </div>
+      <h2 class="hms-title-main">Answers for Healthcare Administrators &amp; Clinic Owners</h2>
+      <p class="hms-sub-main">Technical, operational, and billing questions about deploying Big4Digital HMS in your healthcare practice.</p>
+
+      <div class="hms-faq-grid">
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> What hardware do we need to run Big4Digital HMS?</div>
+          <p class="hms-faq-answer">Big4Digital HMS runs smoothly on any standard Windows PC, Mac, laptop, tablet, or POS terminal using Google Chrome or Microsoft Edge. It supports all standard 80mm and 58mm ESC/POS thermal receipt printers, USB/Bluetooth barcode scanners, and automatic cash drawers.</p>
+        </div>
+
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> What happens if our clinic internet connection goes down?</div>
+          <p class="hms-faq-answer">Big4Digital HMS features offline resilience via localized progressive caching. Your front-desk can continue issuing tokens, processing consultations, and billing patients uninterrupted. The moment internet connectivity restores, all transactions automatically sync with the cloud database.</p>
+        </div>
+
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> How does the 4-digit PIN discount protection work?</div>
+          <p class="hms-faq-answer">Whenever a receptionist or cashier attempts to apply a concession or percentage discount at checkout, the system locks the action and prompts for a designated 4-digit manager PIN. This prevents staff from giving unauthorized discounts without administrative approval.</p>
+        </div>
+
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> Can we track doctor commissions and revenue splits?</div>
+          <p class="hms-faq-answer">Yes. You can assign custom percentage or fixed-fee splits per doctor or per service. When an OPD token or procedure is paid, the system automatically logs the clinic's share and the doctor's payout, generating transparent settlement sheets at the end of each shift or month.</p>
+        </div>
+
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> Is our patient medical data private and secure?</div>
+          <p class="hms-faq-answer">Absolutely. Each healthcare facility operates in an isolated tenant environment with encrypted cloud storage, SSL/TLS data in transit, and role-based permissions preventing unauthorized staff from viewing confidential patient records outside their assigned clearance.</p>
+        </div>
+
+        <div class="hms-faq-item">
+          <div class="hms-faq-question"><span>Q.</span> How quickly can our clinic onboard and begin using the system?</div>
+          <p class="hms-faq-answer">You can register and launch your live workspace in less than 2 minutes via our portal. Pre-configured medical specialty templates (General OPD, Dental, Dermatology, Pediatrics) allow you to start registering patients and dispensing tokens on day one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 9: FINAL ENTERPRISE CTA
+       ========================================================= -->
+  <section class="hms-cta-section">
+    <div class="hms-container">
+      <div class="hms-cta-box">
+        <div class="hms-tag">
+          <span class="pulse-dot"></span>
+          GET STARTED TODAY
+        </div>
+        <h2>Modernize Your Clinic or Hospital Operations</h2>
+        <p>Eliminate long queues, stop discount revenue leaks, and gain complete financial transparency across your healthcare facility with Big4Digital HMS.</p>
+
+        <div class="hms-cta-actions">
+          <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-primary">
+            Launch HMS Portal
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="/contact-us.html" class="hms-btn-secondary">
+            Schedule a Guided Demonstration
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CANONICAL SITE FOOTER (EXACT MATCH ACROSS ALL 43 PAGES)
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-top">
+        <!-- 1. FOOTER IMAGE -->
+        <div class="footer-image">
+          <img alt="Big4Digital Creative" src="/images/footer-image.png"/>
+        </div>
+        <!-- 2. ABOUT COMPANY -->
+        <div class="footer-links-column footer-col-about">
+          <h4>ABOUT COMPANY</h4>
+          <ul>
+            <li><a href="/about-us.html">About Us</a></li>
+            <li><a href="/our-clients.html">Our Clients</a></li>
+            <li><a href="/software/">Software</a></li>
+            <li><a href="/blog.html">Blog</a></li>
+          </ul>
+        </div>
+        <!-- 3. SERVICES -->
+        <div class="footer-links-column footer-col-services">
+          <h4>SERVICES</h4>
+          <ul class="footer-services-list">
+            <!-- Digital & Creative -->
+            <li class="footer-service-item">
+              <div class="footer-service-header">
+                <a href="/digital-creative.html" class="footer-service-title">Digital &amp; Creative</a>
+                <button type="button" class="footer-service-toggle" aria-expanded="false" aria-label="Toggle Digital &amp; Creative sub-services">
+                  <span class="footer-toggle-icon" aria-hidden="true">+</span>
+                </button>
+              </div>
+              <ul class="footer-subservices" aria-hidden="true">
+                <li><a href="/digital-marketing.html"><span class="footer-sub-bullet">&bull;</span>Digital Marketing</a></li>
+                <li><a href="/seo.html"><span class="footer-sub-bullet">&bull;</span>SEO</a></li>
+                <li><a href="/social-media-management.html"><span class="footer-sub-bullet">&bull;</span>Social Media Management</a></li>
+                <li><a href="/website-development.html"><span class="footer-sub-bullet">&bull;</span>Website Development</a></li>
+                <li><a href="/digital-advertising.html"><span class="footer-sub-bullet">&bull;</span>Digital Advertising</a></li>
+                <li><a href="/graphic-design.html"><span class="footer-sub-bullet">&bull;</span>Graphic Design</a></li>
+                <li><a href="/video-production.html"><span class="footer-sub-bullet">&bull;</span>Video Production</a></li>
+                <li><a href="/ugc-content-creation.html"><span class="footer-sub-bullet">&bull;</span>UGC Content Creation</a></li>
+                <li><a href="/pr-management.html"><span class="footer-sub-bullet">&bull;</span>PR Management</a></li>
+              </ul>
+            </li>
+            <!-- Advisory & Finance -->
+            <li class="footer-service-item">
+              <div class="footer-service-header">
+                <a href="/advisory-finance.html" class="footer-service-title">Advisory &amp; Finance</a>
+                <button type="button" class="footer-service-toggle" aria-expanded="false" aria-label="Toggle Advisory &amp; Finance sub-services">
+                  <span class="footer-toggle-icon" aria-hidden="true">+</span>
+                </button>
+              </div>
+              <ul class="footer-subservices" aria-hidden="true">
+                <li><a href="/business-consultancy.html"><span class="footer-sub-bullet">&bull;</span>Business Consultancy</a></li>
+                <li><a href="/investment-advisory.html"><span class="footer-sub-bullet">&bull;</span>Investment Advisory</a></li>
+                <li><a href="/valuation-services.html"><span class="footer-sub-bullet">&bull;</span>Valuation Services</a></li>
+                <li><a href="/financial-advisory.html"><span class="footer-sub-bullet">&bull;</span>Financial Advisory</a></li>
+                <li><a href="/financial-reporting.html"><span class="footer-sub-bullet">&bull;</span>Financial Reporting</a></li>
+                <li><a href="/tax-return-filing.html"><span class="footer-sub-bullet">&bull;</span>Tax Return Filing</a></li>
+                <li><a href="/corporate-legal-filings.html"><span class="footer-sub-bullet">&bull;</span>Corporate &amp; Legal Filings</a></li>
+                <li><a href="/regulatory-compliance.html"><span class="footer-sub-bullet">&bull;</span>Regulatory Compliance</a></li>
+              </ul>
+            </li>
+            <!-- Sustainability & ESG -->
+            <li class="footer-service-item">
+              <div class="footer-service-header">
+                <a href="/sustainability-esg.html" class="footer-service-title">Sustainability &amp; ESG</a>
+                <button type="button" class="footer-service-toggle" aria-expanded="false" aria-label="Toggle Sustainability &amp; ESG sub-services">
+                  <span class="footer-toggle-icon" aria-hidden="true">+</span>
+                </button>
+              </div>
+              <ul class="footer-subservices" aria-hidden="true">
+                <li><a href="/sustainability-reporting.html"><span class="footer-sub-bullet">&bull;</span>Sustainability Reporting</a></li>
+                <li><a href="/esg-advisory.html"><span class="footer-sub-bullet">&bull;</span>ESG Advisory</a></li>
+                <li><a href="/climate-ghg-advisory.html"><span class="footer-sub-bullet">&bull;</span>Climate &amp; GHG Advisory</a></li>
+                <li><a href="/sustainability-strategy.html"><span class="footer-sub-bullet">&bull;</span>Sustainability Strategy</a></li>
+                <li><a href="/capacity-building-training.html"><span class="footer-sub-bullet">&bull;</span>Capacity Building &amp; Training</a></li>
+              </ul>
+            </li>
+            <!-- People & Organisation -->
+            <li class="footer-service-item">
+              <div class="footer-service-header">
+                <a href="/people-organisation.html" class="footer-service-title">People &amp; Organisation</a>
+                <button type="button" class="footer-service-toggle" aria-expanded="false" aria-label="Toggle People &amp; Organisation sub-services">
+                  <span class="footer-toggle-icon" aria-hidden="true">+</span>
+                </button>
+              </div>
+              <ul class="footer-subservices" aria-hidden="true">
+                <li><a href="/organisational-development.html"><span class="footer-sub-bullet">&bull;</span>Organisational Development</a></li>
+                <li><a href="/hr-advisory.html"><span class="footer-sub-bullet">&bull;</span>HR Advisory</a></li>
+                <li><a href="/recruitment-services.html"><span class="footer-sub-bullet">&bull;</span>Recruitment Services</a></li>
+                <li><a href="/training-capacity-building.html"><span class="footer-sub-bullet">&bull;</span>Training &amp; Capacity Building</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <!-- 4. QUICK LINKS -->
+        <div class="footer-links-column footer-col-quick">
+          <h4>QUICK LINKS</h4>
+          <ul>
+            <li><a href="/contact-us.html">Contact Us</a></li>
+            <li><a href="/contact-us.html">Get a Quote</a></li>
+          </ul>
+        </div>
+      </div>
+      <!-- MIDDLE CONTACT & BRAND -->
+      <div class="footer-middle">
+        <div class="footer-brand">
+          <a class="footer-logo" href="/">
+            <img alt="Big4Digital Logo" src="/images/Logo02.png"/>
+          </a>
+          <p>We deliver innovative digital marketing solutions for growing brands.</p>
+        </div>
+        <!-- SOCIAL ICONS -->
+        <div class="footer-social-center">
+          <a href="https://www.facebook.com/big4digitals/" target="_blank" rel="noopener noreferrer" class="footer-social-btn footer-facebook" aria-label="Big4Digital on Facebook">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect width="24" height="24" rx="6" fill="#1877F2"/>
+              <path d="M16.5 12.07H14.15V20H10.87V12.07H9.31V9.28H10.87V7.47C10.87 6.18 11.49 4.17 14.18 4.17L16.62 4.18V6.89H14.85C14.56 6.89 14.15 7.03 14.15 7.65V9.28H16.6L16.5 12.07Z" fill="#FFFFFF"/>
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/big4digitals/" target="_blank" rel="noopener noreferrer" class="footer-social-btn footer-instagram" aria-label="Big4Digital on Instagram">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="igGradientFooter" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f09433"/>
+                  <stop offset="25%" stop-color="#e6683c"/>
+                  <stop offset="50%" stop-color="#dc2743"/>
+                  <stop offset="75%" stop-color="#cc2366"/>
+                  <stop offset="100%" stop-color="#bc1888"/>
+                </linearGradient>
+              </defs>
+              <rect width="24" height="24" rx="6" fill="url(#igGradientFooter)"/>
+              <path d="M12 5.9C13.99 5.9 14.22 5.91 15.01 5.94C15.74 5.98 16.14 6.1 16.4 6.2C16.75 6.34 17 6.51 17.26 6.77C17.52 7.03 17.69 7.28 17.83 7.63C17.93 7.89 18.05 8.29 18.09 9.02C18.12 9.81 18.13 10.05 18.13 12.03C18.13 14.02 18.12 14.26 18.09 15.05C18.05 15.78 17.93 16.18 17.83 16.44C17.69 16.79 17.52 17.04 17.26 17.3C17 17.56 16.75 17.73 16.4 17.87C16.14 17.97 15.74 18.09 15.01 18.13C14.22 18.16 13.99 18.17 12 18.17C10.01 18.17 9.78 18.16 8.99 18.13C8.26 18.09 7.86 17.97 7.6 17.87C7.25 17.73 7 17.56 6.74 17.3C6.48 17.04 6.31 16.79 6.17 16.44C6.07 16.18 5.95 15.78 5.91 15.05C5.88 14.26 5.87 14.02 5.87 12.03C5.87 10.05 5.88 9.81 5.91 9.02C5.95 8.29 6.07 7.89 6.17 7.63C6.31 7.28 6.48 7.03 6.74 6.77C7 6.51 7.25 6.34 7.6 6.2C7.86 6.1 8.26 5.98 8.99 5.94C9.78 5.91 10.01 5.9 12 5.9ZM12 4.5C9.98 4.5 9.72 4.51 8.93 4.54C8.13 4.58 7.59 4.71 7.12 4.89C6.63 5.08 6.22 5.34 5.8 5.76C5.38 6.18 5.12 6.59 4.93 7.08C4.75 7.55 4.62 8.09 4.58 8.89C4.55 9.68 4.54 9.94 4.54 11.97C4.54 13.99 4.55 14.25 4.58 15.05C4.62 15.84 4.75 16.38 4.93 16.85C5.12 17.34 5.38 17.75 5.8 18.17C6.22 18.59 6.63 18.85 7.12 19.04C7.59 19.22 8.13 19.35 8.93 19.39C9.72 19.43 9.98 19.43 12 19.43C14.02 19.43 14.28 19.43 15.07 19.39C15.87 19.35 16.41 19.22 16.88 19.04C17.37 18.85 17.78 18.59 18.2 18.17C18.62 17.75 18.88 17.34 19.07 16.85C19.25 16.38 19.38 15.84 19.42 15.05C19.45 14.25 19.46 13.99 19.46 11.97C19.46 9.94 19.45 9.68 19.42 8.89C19.38 8.09 19.25 7.55 19.07 7.08C18.88 6.59 18.62 6.18 18.2 5.76C17.78 5.34 17.37 5.08 16.88 4.89C16.41 4.71 15.87 4.58 15.07 4.54C14.28 4.51 14.02 4.5 12 4.5ZM12 8.13C9.84 8.13 8.09 9.88 8.09 12.04C8.09 14.2 9.84 15.95 12 15.95C14.16 15.95 15.91 14.2 15.91 12.04C15.91 9.88 14.16 8.13 12 8.13ZM12 14.59C10.59 14.59 9.45 13.45 9.45 12.04C9.45 10.63 10.59 9.49 12 9.49C13.41 9.49 14.55 10.63 14.55 12.04C14.55 13.45 13.41 14.59 12 14.59ZM16.06 7.02C15.55 7.02 15.14 7.43 15.14 7.94C15.14 8.45 15.55 8.86 16.06 8.86C16.57 8.86 16.98 8.45 16.98 7.94C16.98 7.43 16.57 7.02 16.06 7.02Z" fill="#FFFFFF"/>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/company/big-4-digital" target="_blank" rel="noopener noreferrer" class="footer-social-btn footer-linkedin" aria-label="Big4Digital on LinkedIn">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect width="24" height="24" rx="6" fill="#0A66C2"/>
+              <path d="M7.12 9.42H4.44V18H7.12V9.42ZM5.78 8.25C6.64 8.25 7.34 7.55 7.34 6.69C7.34 5.83 6.64 5.13 5.78 5.13C4.92 5.13 4.22 5.83 4.22 6.69C4.22 7.55 4.92 8.25 5.78 8.25ZM18.78 18H16.1V13.8C16.1 12.8 16.08 11.51 14.71 11.51C13.32 11.51 13.11 12.6 13.11 13.73V18H10.43V9.42H13V10.59H13.04C13.4 9.91 14.28 9.19 15.59 9.19C18.32 9.19 18.78 10.99 18.78 13.33V18Z" fill="#FFFFFF"/>
+            </svg>
+          </a>
+        </div>
+        <!-- PHONE & EMAIL -->
+        <div class="footer-contact">
+          <a class="footer-phone" href="tel:+923463579955">+92 346 3579955</a>
+          <a class="footer-email" href="mailto:big4digitaladvisory@gmail.com">big4digitaladvisory@gmail.com</a>
+        </div>
+      </div>
+      <!-- BOTTOM COPYRIGHT & LEGAL -->
+      <div class="footer-bottom">
+        <p>&copy; 2026 <strong>Big4Digital</strong>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       CANONICAL SCRIPTS FOR NAVBAR & MOBILE FULLSCREEN MENU
+       ========================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 1. Mobile Menu Toggle
+      const burgerButton = document.getElementById('burgerButton');
+      const menuClose = document.getElementById('menuClose');
+      const fullscreenMenu = document.getElementById('fullscreenMenu');
+
+      if (burgerButton && fullscreenMenu) {
+        burgerButton.addEventListener('click', function (e) {
+          e.preventDefault();
+          fullscreenMenu.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        });
+      }
+
+      if (menuClose && fullscreenMenu) {
+        menuClose.addEventListener('click', function (e) {
+          e.preventDefault();
+          fullscreenMenu.classList.remove('active');
+          document.body.style.overflow = '';
+        });
+      }
+
+      // 2. Mobile Accordions
+      const accordionTriggers = document.querySelectorAll('.burger-accordion-trigger');
+      accordionTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', !isExpanded);
+          const parent = btn.closest('.burger-nav-item');
+          if (parent) {
+            parent.classList.toggle('active');
+          }
+        });
+      });
+
+      // 3. Mobile Sub-Toggles
+      const subToggles = document.querySelectorAll('.burger-sub-toggle');
+      subToggles.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          const subitem = btn.closest('.burger-subitem');
+          if (subitem) {
+            subitem.classList.toggle('active');
+          }
+        });
+      });
+
+      // 4. Footer Subservice Toggles
+      const footerToggles = document.querySelectorAll('.footer-service-toggle');
+      footerToggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const item = btn.closest('.footer-service-item');
+          const sublist = item ? item.querySelector('.footer-subservices') : null;
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', !isExpanded);
+          if (sublist) {
+            sublist.setAttribute('aria-hidden', isExpanded ? 'true' : 'false');
+          }
+          if (item) {
+            item.classList.toggle('active');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

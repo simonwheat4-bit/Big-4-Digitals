@@ -1,0 +1,38 @@
+# Exclude temporary and build artifacts
+*.zip
+!deploy/hostinger/*.zip
+*.log
+*.tmp
+
+# Backup folders
+_backup_*/
+Big4digital_backup_*/
+
+# Scratch / temp
+scratch/
+
+# QA result files
+deploy_qa_results.json
+qa_audit_results.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+
+# Legacy crawler scraps
+images/*.html
+css/*.html
+script.html
+index-2.html
+
+# Testing & QA profiles
+.chrome_*/
+screenshots_qa/
+audit_results*.json
+
+# Temporarily exclude workflow until GitHub token has 'workflow' scope
+.github/workflows/deploy-hostinger.yml

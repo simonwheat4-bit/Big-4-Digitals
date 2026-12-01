@@ -1,0 +1,7 @@
+@media screen and (min-width: 1500px) {
+  .slide-right p {
+    max-width: 380px !important;
+    width: 100% !important;
+    font-size: 18px !important;
+  }
+}

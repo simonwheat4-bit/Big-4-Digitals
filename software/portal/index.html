@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <base href="/software/portal/">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#FF343B" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Big4Digital HMS" />
+    <meta name="description" content="Big4Digital Clinic & Hospital Management System (HMS) — Smart healthcare operations, billing, EMR & patient management" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Big4Digital Software Portal — Clinic &amp; Hospital Management System</title>
+    <script>
+      // Sector pre-selection from URL query parameters (?sector=RESTAURANT|CLINIC_HMS|PHARMACY|RETAIL_MART)
+      try {
+        const _p = new URLSearchParams(window.location.search);
+        const _s = _p.get('sector') || _p.get('vertical') || _p.get('plan');
+        // Exclusively lock default and active sector to CLINIC_HMS
+        localStorage.setItem('digitalsnova_active_sector', 'CLINIC_HMS');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261127v28"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261127v28">
+    <link rel="stylesheet" href="/css/style.css?v=2.1">
+    <link rel="stylesheet" href="/css/responsive.css">
+
+    <style>
+      /* -------------------------------------------------------------
+         PREMIUM CINEMATIC RED & BLACK PORTAL THEME
+         Matches Attached Approved Reference Design media_1795766658890_87de6e45.jpg
+         ------------------------------------------------------------- */
+      *, *::before, *::after {
+        box-sizing: border-box !important;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100vw;
+        min-height: 100vh;
+        background-color: #060608 !important;
+        background-image: url('/images/h1-slider-1.jpg') !important;
+        background-repeat: no-repeat !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-attachment: fixed !important;
+        font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+        color: #F8FAFC !important;
+        overflow-x: hidden !important;
+      }
+
+      /* Background cinematic vignette and ambient red lighting (non-repeating) */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(to right, rgba(6, 6, 8, 0.96) 0%, rgba(6, 6, 8, 0.82) 36%, rgba(14, 6, 8, 0.16) 72%, rgba(6, 6, 8, 0.48) 100%),
+          radial-gradient(circle at 82% 38%, rgba(255, 52, 59, 0.3) 0%, transparent 55%),
+          radial-gradient(circle at 14% 50%, rgba(255, 52, 59, 0.18) 0%, transparent 45%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Fixed Top Navigation Bar */
+      .b4d-portal-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 40px;
+        background: rgba(8, 8, 10, 0.76);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-sizing: border-box;
+      }
+      .b4d-portal-header .logo img {
+        height: 42px;
+        width: auto;
+      }
+      .b4d-portal-header .desktop-nav {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+      .b4d-portal-header .desktop-nav a {
+        font-family: 'Funnel Display', sans-serif;
+        font-size: 18px;
+        font-weight: 500;
+        color: #FFFFFF;
+        text-decoration: none;
+        transition: color 0.2s ease;
+        position: relative;
+      }
+      .b4d-portal-header .desktop-nav a:hover,
+      .b4d-portal-header .desktop-nav a.active {
+        color: #FF343B !important;
+      }
+      .b4d-portal-header .desktop-nav a.active {
+        border-bottom: 2px solid #FF343B;
+        padding-bottom: 2px;
+      }
+      .b4d-portal-header .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .b4d-portal-header .touch-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 22px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: transparent;
+        color: #FFFFFF;
+        font-family: 'Poppins', sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+      .b4d-portal-header .touch-btn:hover {
+        border-color: #FF343B;
+        color: #FF343B;
+        background: rgba(255, 52, 59, 0.1);
+      }
+      .b4d-portal-header .burger {
+        display: none;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        width: 28px;
+        height: 20px;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .b4d-portal-header .burger span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background: #FFFFFF;
+        border-radius: 2px;
+      }
+      .b4d-portal-header .burger span:nth-child(2) {
+        width: 75%;
+        align-self: flex-end;
+      }
+
+      @media (max-width: 1150px) {
+        .b4d-portal-header {
+          padding: 14px 20px;
+        }
+        .b4d-portal-header .desktop-nav,
+        .b4d-portal-header .touch-btn {
+          display: none !important;
+        }
+        .b4d-portal-header .burger {
+          display: flex !important;
+        }
+      }
+
+      /* Modal Overlay & Placement */
+      .b4d-auth-overlay,
+      div[class*="b4d-auth-overlay"],
+      .fixed.inset-0.z-40,
+      .fixed.inset-0.z-50 {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding-top: 80px !important;
+        padding-bottom: 24px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        z-index: 10 !important;
+      }
+
+      /* Base Glass Card */
+      .b4d-glass-card,
+      div[class*="b4d-glass-card"] {
+        background: rgba(14, 14, 18, 0.88) !important;
+        backdrop-filter: blur(28px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+        border: 1px solid rgba(255, 52, 59, 0.45) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 0 45px rgba(255, 52, 59, 0.22),
+                    0 25px 65px rgba(0, 0, 0, 0.88),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+                    inset 0 0 20px rgba(255, 52, 59, 0.08) !important;
+        position: relative !important;
+        color: #FFFFFF !important;
+        margin: auto !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      }
+
+      /* Illuminated Top Red Border Flare */
+      .b4d-glass-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent 5%, #FF343B 25%, #FFA8AC 40%, #FF343B 65%, transparent 95%);
+        box-shadow: 0 0 16px #FF343B;
+        pointer-events: none;
+        z-index: 20;
+      }
+      .b4d-glass-card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 15%, rgba(255, 52, 59, 0.5) 50%, transparent 85%);
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* =========================================================
+         1. LOGIN CARD (PRESERVED COMPACT CONTAINER)
+         ========================================================= */
+      .b4d-glass-card.b4d-card-login,
+      .b4d-glass-card:not(.b4d-card-register) {
+        max-width: 540px !important;
+        width: 92vw !important;
+        max-height: min(92vh, 760px) !important;
+      }
+
+      /* =========================================================
+         2. REGISTRATION CARD (WIDE LANDSCAPE CONTAINER)
+         ========================================================= */
+      .b4d-glass-card.b4d-card-register {
+        max-width: 1260px !important;
+        width: 95vw !important;
+        max-height: min(96vh, 880px) !important;
+      }
+
+      /* Card Header */
+      .b4d-glass-card > div:first-child {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        padding: 24px 32px 14px !important;
+        text-align: center !important;
+      }
+      .b4d-card-register > div:first-child {
+        padding: 18px 32px 10px !important;
+      }
+      .b4d-glass-card h1,
+      .b4d-glass-card h1 span {
+        font-family: 'Funnel Display', sans-serif !important;
+        font-size: 26px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.01em !important;
+        color: #FFFFFF !important;
+        margin: 6px 0 2px !important;
+      }
+      .b4d-glass-card h1 + p,
+      .b4d-glass-card p {
+        color: #A1A1AA !important;
+        font-size: 13px !important;
+        font-family: 'Poppins', sans-serif !important;
+        margin: 0 !important;
+      }
+
+      /* Tab Switcher Capsule */
+      .b4d-glass-card .b4d-tab-capsule,
+      .b4d-tab-capsule {
+        background: rgba(20, 20, 24, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 9999px !important;
+        padding: 4px !important;
+        margin: 14px auto 0 !important;
+        max-width: 480px !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        box-sizing: border-box !important;
+      }
+      .b4d-glass-card .b4d-tab-capsule button,
+      .b4d-tab-capsule button {
+        border-radius: 9999px !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        padding: 8px 14px !important;
+        transition: all 0.25s ease !important;
+        cursor: pointer !important;
+        border: none !important;
+        min-width: 0 !important;
+      }
+      .b4d-glass-card .b4d-tab-active,
+      .b4d-tab-active {
+        background: #FF343B !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 14px rgba(255, 52, 59, 0.45) !important;
+        font-weight: 700 !important;
+      }
+      .b4d-glass-card .b4d-tab-inactive,
+      .b4d-tab-inactive {
+        background: transparent !important;
+        color: #9CA3AF !important;
+        box-shadow: none !important;
+      }
+      .b4d-glass-card .b4d-tab-inactive:hover,
+      .b4d-tab-inactive:hover {
+        color: #FFFFFF !important;
+      }
+
+      /* Form Body */
+      .b4d-glass-card > div:nth-child(3),
+      .b4d-glass-card form {
+        padding: 20px 28px !important;
+      }
+      .b4d-card-register > div:nth-child(3),
+      .b4d-card-register form {
+        padding: 14px 28px 22px !important;
+        overflow-y: auto !important;
+      }
+
+      /* Custom Dark Scrollbar */
+      .b4d-card-register form::-webkit-scrollbar {
+        width: 6px;
+      }
+      .b4d-card-register form::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .b4d-card-register form::-webkit-scrollbar-thumb {
+        background: rgba(255, 52, 59, 0.4);
+        border-radius: 3px;
+      }
+
+      /* Notice Banner */
+      .b4d-reg-banner {
+        background: linear-gradient(135deg, rgba(65, 12, 16, 0.95) 0%, rgba(95, 16, 22, 0.85) 45%, rgba(45, 10, 14, 0.95) 100%) !important;
+        border: 1px solid rgba(255, 52, 59, 0.35) !important;
+        border-radius: 14px !important;
+        padding: 8px 16px !important;
+        position: relative !important;
+        overflow: hidden !important;
+      }
+
+      /* =========================================================
+         3. THREE-COLUMN REGISTRATION FORM GRID
+         ========================================================= */
+      .b4d-reg-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px 18px !important;
+      }
+      .b4d-field-col {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .b4d-field-label,
+      .b4d-reg-label {
+        display: block !important;
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        color: #FFFFFF !important;
+        margin-bottom: 5px !important;
+      }
+      .b4d-reg-input {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 9999px !important;
+        color: #FFFFFF !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+        transition: all 0.25s ease !important;
+        box-sizing: border-box !important;
+        height: 40px !important;
+      }
+      .b4d-reg-input:focus {
+        border-color: #FF343B !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 0 12px rgba(255, 52, 59, 0.3) !important;
+      }
+      .b4d-reg-input::placeholder {
+        color: #8E8E93 !important;
+      }
+
+      /* =========================================================
+         4. FOUR SUBSCRIPTION PLANS IN SINGLE HORIZONTAL ROW
+         ========================================================= */
+      .b4d-plans-wrap {
+        margin-top: 4px !important;
+      }
+      .b4d-plans-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      .b4d-plan-btn {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 12px !important;
+        padding: 9px 12px !important;
+        text-align: left !important;
+        transition: all 0.25s ease !important;
+        cursor: pointer !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        min-height: 68px !important;
+      }
+      .b4d-plan-btn:hover {
+        border-color: rgba(255, 52, 59, 0.5) !important;
+        background: rgba(255, 52, 59, 0.06) !important;
+        transform: translateY(-1px) !important;
+      }
+      .b4d-plan-btn.active {
+        border: 2px solid #FF343B !important;
+        background: rgba(255, 52, 59, 0.12) !important;
+        box-shadow: 0 0 16px rgba(255, 52, 59, 0.32) !important;
+      }
+
+      /* Submit Button */
+      .b4d-submit-btn {
+        background: #FF343B !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 9999px !important;
+        padding: 12px 24px !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 6px 20px rgba(255, 52, 59, 0.45) !important;
+        cursor: pointer !important;
+        transition: all 0.25s ease !important;
+        margin-top: 6px !important;
+      }
+      .b4d-submit-btn:hover {
+        background: #E0282F !important;
+        box-shadow: 0 8px 26px rgba(255, 52, 59, 0.58) !important;
+        transform: translateY(-1px) !important;
+      }
+
+      /* Existing Login Form Inputs & Buttons */
+      .b4d-glass-card input[type="text"],
+      .b4d-glass-card input[type="password"] {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 9999px !important;
+        color: #FFFFFF !important;
+        padding: 12px 20px 12px 42px !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        outline: none !important;
+        transition: all 0.25s ease !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .b4d-glass-card input:focus {
+        border-color: #FF343B !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        box-shadow: 0 0 16px rgba(255, 52, 59, 0.35) !important;
+      }
+      .b4d-glass-card input::placeholder {
+        color: #6B7280 !important;
+      }
+      .b4d-glass-card button[type="submit"]:not(.b4d-submit-btn) {
+        background: #FF343B !important;
+        color: #FFFFFF !important;
+        border-radius: 9999px !important;
+        padding: 13px 24px !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        border: none !important;
+        box-shadow: 0 6px 22px rgba(255, 52, 59, 0.45) !important;
+        cursor: pointer !important;
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        transition: all 0.25s ease !important;
+      }
+      .b4d-glass-card button[type="submit"]:not(.b4d-submit-btn):hover {
+        background: #E0282F !important;
+        box-shadow: 0 8px 26px rgba(255, 52, 59, 0.58) !important;
+        transform: translateY(-1px) !important;
+      }
+
+      /* Secondary Outlined Buttons & Divider */
+      .b4d-bottom-row {
+        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding-top: 14px !important;
+      }
+      .b4d-action-grid button,
+      .b4d-glass-card .b4d-action-grid button {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 9999px !important;
+        color: #FFFFFF !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+        padding: 10px 14px !important;
+        transition: all 0.25s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+      }
+      .b4d-action-grid button:hover,
+      .b4d-glass-card .b4d-action-grid button:hover {
+        border-color: #FF343B !important;
+        color: #FF343B !important;
+        background: rgba(255, 52, 59, 0.08) !important;
+      }
+
+      /* Links */
+      .b4d-glass-card a,
+      .b4d-glass-card button[class*="underline"] {
+        color: rgba(255, 255, 255, 0.85) !important;
+        text-decoration: underline !important;
+        cursor: pointer !important;
+      }
+      .b4d-glass-card a:hover,
+      .b4d-glass-card button[class*="underline"]:hover {
+        color: #FF343B !important;
+      }
+
+      /* =========================================================
+         5. RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+         ========================================================= */
+      @media (max-width: 1199px) and (min-width: 768px) {
+        .b4d-glass-card.b4d-card-register {
+          max-width: 760px !important;
+          width: 95vw !important;
+        }
+        .b4d-card-register > div:first-child {
+          padding: 18px 24px 10px !important;
+        }
+        .b4d-card-register > div:nth-child(3),
+        .b4d-card-register form {
+          padding: 16px 24px 20px !important;
+        }
+        .b4d-reg-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 12px 16px !important;
+        }
+        .b4d-plans-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 10px !important;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .b4d-auth-overlay,
+        div[class*="b4d-auth-overlay"],
+        .fixed.inset-0.z-40,
+        .fixed.inset-0.z-50 {
+          padding: 75px 12px 18px !important;
+        }
+        .b4d-glass-card,
+        div[class*="b4d-glass-card"],
+        .b4d-glass-card.b4d-card-login,
+        .b4d-glass-card.b4d-card-register {
+          max-width: calc(100vw - 24px) !important;
+          width: calc(100vw - 24px) !important;
+          border-radius: 20px !important;
+          margin: 0 auto !important;
+        }
+        .b4d-glass-card > div:first-child,
+        .b4d-card-register > div:first-child {
+          padding: 18px 14px 10px !important;
+        }
+        .b4d-glass-card h1 {
+          font-size: 20px !important;
+        }
+        .b4d-glass-card h1 + p,
+        .b4d-glass-card p {
+          font-size: 11.5px !important;
+        }
+        .b4d-glass-card .b4d-tab-capsule,
+        .b4d-tab-capsule {
+          margin: 10px 10px 0 !important;
+          display: flex !important;
+          gap: 4px !important;
+          padding: 3px !important;
+        }
+        .b4d-tab-capsule button {
+          flex: 1 1 50% !important;
+          min-width: 0 !important;
+          padding: 7px 4px !important;
+          font-size: 11px !important;
+          line-height: 1.2 !important;
+          text-align: center !important;
+          white-space: normal !important;
+        }
+        .b4d-glass-card > div:nth-child(3),
+        .b4d-card-register form,
+        .b4d-glass-card div[class*="space-y-4"] {
+          padding: 14px 12px 18px !important;
+        }
+        .b4d-reg-grid {
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+        }
+        .b4d-plans-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 8px !important;
+        }
+        .b4d-plan-btn {
+          padding: 8px 10px !important;
+          min-height: 64px !important;
+        }
+        .b4d-action-grid,
+        .b4d-glass-card .b4d-action-grid {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 8px !important;
+          width: 100% !important;
+        }
+        .b4d-action-grid button,
+        .b4d-glass-card .b4d-action-grid button {
+          width: 100% !important;
+          padding: 9px 12px !important;
+        }
+      }
+
+      /* Hide outdated announcement */
+      #dn-portal-announcement {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- FIXED BIG4DIGITAL NAVBAR -->
+    <header class="b4d-portal-header">
+      <a class="logo" href="/">
+        <img alt="Big4Digital" src="/images/Logo01.png" width="144" height="48" style="height: 44px; width: auto;"/>
+      </a>
+      <nav class="desktop-nav">
+        <a href="/">Home</a>
+        <a href="/about-us.html">About Us</a>
+        <a href="/services.html">Services</a>
+        <a href="/our-clients.html">Our Clients</a>
+        <a href="/software/" class="active" style="color: #FF343B;">Software</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/contact-us.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="touch-btn" href="/contact-us.html">Get in Touch</a>
+        <button aria-label="Open menu" class="burger" id="burgerButton" type="button">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- FULLSCREEN MOBILE MENU -->
+    <div class="fullscreen-menu" id="fullscreenMenu">
+      <div class="menu-image">
+        <img alt="Creative Digital Artwork" src="/images/about-banner.jpg"/>
+      </div>
+      <div class="menu-content">
+        <div class="menu-header">
+          <a class="menu-logo" href="/">
+            <img alt="Big4Digital" src="/images/Logo01.png" width="144" height="48" style="height: 44px; width: auto; max-height: 44px;"/>
+          </a>
+          <button aria-label="Close menu" class="menu-close" id="menuClose" type="button">
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      
+        <nav class="burger-navigation">
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/">
+              <small>01/</small>
+              <span>Home</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/about-us.html">
+              <small>02/</small>
+              <span>About Us</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/services.html">
+              <small>03/</small>
+              <span>Services</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/our-clients.html">
+              <small>04/</small>
+              <span>Our Clients</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link active" href="/software/">
+              <small>05/</small>
+              <span>Software</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/blog.html">
+              <small>06/</small>
+              <span>Blog</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/contact-us.html">
+              <small>07/</small>
+              <span>Contact</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- MAIN PORTAL ROOT -->
+    <div id="root"></div>
+
+    <!-- MOBILE MENU SCRIPT -->
+    <script>
+      (function() {
+        const burgerBtn = document.getElementById('burgerButton');
+        const menuClose = document.getElementById('menuClose');
+        const fullscreenMenu = document.getElementById('fullscreenMenu');
+
+        if (burgerBtn && fullscreenMenu) {
+          burgerBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            fullscreenMenu.classList.add('open');
+            document.body.classList.add('menu-open');
+          });
+        }
+        if (menuClose && fullscreenMenu) {
+          menuClose.addEventListener('click', function(e) {
+            e.preventDefault();
+            fullscreenMenu.classList.remove('open');
+            document.body.classList.remove('menu-open');
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

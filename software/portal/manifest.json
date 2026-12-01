@@ -1,0 +1,48 @@
+{
+  "id": "/software/portal/",
+  "name": "Big4Digital Clinic & Hospital HMS",
+  "short_name": "Big4Digital HMS",
+  "description": "Big4Digital Clinic & Hospital Management System (HMS) — Smart healthcare operations, billing, EMR & patient management",
+  "start_url": "/software/portal/?sector=CLINIC_HMS",
+  "scope": "/software/portal/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "background_color": "#111111",
+  "theme_color": "#FF343B",
+  "orientation": "any",
+  "categories": [
+    "business",
+    "finance",
+    "medical",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
