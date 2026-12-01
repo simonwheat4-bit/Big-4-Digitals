@@ -299,6 +299,15 @@ function dnSanitizeSubdomain($sub) {
     return trim($clean, '-');
 }
 
+function dnNormalizePhoneKey($phone) {
+    $d = preg_replace('/[^0-9]/', '', (string)$phone);
+    if ($d === '') return '';
+    if (strpos($d, '00') === 0) $d = substr($d, 2);
+    if (strlen($d) === 11 && strpos($d, '03') === 0) $d = '92' . substr($d, 1);
+    elseif (strlen($d) === 10 && strpos($d, '3') === 0) $d = '92' . $d;
+    return $d;
+}
+
 function dnIsReservedName($name) {
     $clean = dnSanitizeSubdomain($name);
     $reserved = ['hq', 'admin', 'superadmin', 'api', 'portal', 'www', 'root', 'system', 'null', 'undefined', 'default', 'support', 'billing'];
@@ -826,14 +835,15 @@ function dnDeleteWorkspace($dataDir, $subdomain) {
     if (file_exists($p)) @unlink($p);
 }
 
-function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsNova Official') {
+function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'Big 4 Digitals') {
     if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
         return true;
     }
     $smtpHost = 'ssl://smtp.gmail.com';
     $smtpPort = 465;
-    $smtpUser = 'digitalsnovaofficial@gmail.com';
-    $smtpPass = 'rfnygyzvohahoqde';
+    $smtpUser = getenv('BIG4_SMTP_USER') ?: 'digitalsnovaofficial@gmail.com';
+    $smtpPass = getenv('BIG4_SMTP_PASS') ?: 'rfnygyzvohahoqde';
+    $replyEmail = 'big4digitaladvisory@gmail.com';
 
     // 1. Build clean plain-text fallback for anti-spam deliverability
     $cleanPlainText = strip_tags(preg_replace([
@@ -859,16 +869,16 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
     }
 
     // 2. Strict anti-spam headers and multipart/alternative MIME envelope
-    $boundary = "==_DigitalsNova_MIME_Boundary_" . md5(uniqid((string)time(), true));
+    $boundary = "==_Big4Digital_MIME_Boundary_" . md5(uniqid((string)time(), true));
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     $encodedSender = '=?UTF-8?B?' . base64_encode($senderName) . '?=';
-    $messageId = '<' . time() . '.' . bin2hex(random_bytes(8)) . '@digitalsnova.com>';
+    $messageId = '<' . time() . '.' . bin2hex(random_bytes(8)) . '@big4digital.com>';
     $dateHeader = date('r');
 
     $headers = [
         'MIME-Version: 1.0',
         'From: ' . $encodedSender . ' <' . $smtpUser . '>',
-        'Reply-To: ' . $encodedSender . ' <' . $smtpUser . '>',
+        'Reply-To: ' . $encodedSender . ' <' . $replyEmail . '>',
         'Return-Path: <' . $smtpUser . '>',
         'Sender: <' . $smtpUser . '>',
         'To: <' . $toEmail . '>',
@@ -876,7 +886,7 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
         'Subject: ' . $encodedSubject,
         'Message-ID: ' . $messageId,
         'Auto-Submitted: auto-generated',
-        'X-Mailer: DigitalsNova-Cloud-Engine/2.0',
+        'X-Mailer: Big4Digital-Cloud-Engine/2.0',
         'X-Auto-Response-Suppress: All',
         'Content-Type: multipart/alternative; boundary="' . $boundary . '"'
     ];

@@ -12,11 +12,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Big4Digital HMS" />
     <meta name="description" content="Big4Digital Clinic & Hospital Management System (HMS) — Smart healthcare operations, billing, EMR & patient management" />
-    <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" href="./favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.json?v=20261201b4d4" />
+    <link rel="icon" href="/favicon.ico?v=20261201b4d4" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png?v=20261201b4d4" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261201b4d4" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=20261201b4d4" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -60,8 +60,8 @@
         }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d3"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d3">
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d4"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d4">
     <link rel="stylesheet" href="/css/style.css?v=2.1">
     <link rel="stylesheet" href="/css/responsive.css">
 
@@ -1009,115 +1009,115 @@
       }
 
       /* =========================================================
-         3. LIGHT MODE (html:not(.dark)): WHITE • BLACK • RED
+         3. LIGHT MODE (html:not(.dark) inside logged-in portal): WHITE • BLACK • RED
          ========================================================= */
-      html:not(.dark) body {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) {
         background-color: #F4F4F6 !important;
         color: #09090B !important;
       }
-      html:not(.dark) #root > div,
-      html:not(.dark) #root main,
-      html:not(.dark) #root [class*="bg-[#F8FAFC]"],
-      html:not(.dark) #root .bg-slate-50,
-      html:not(.dark) #root .bg-gray-50 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root > div,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root main,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-[#F8FAFC]"],
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-slate-50,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-gray-50 {
         background-color: #F4F4F6 !important;
         color: #09090B !important;
       }
-      html:not(.dark) #root header {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root header {
         background-color: #FFFFFF !important;
         color: #09090B !important;
         border-bottom-color: #E4E4E7 !important;
       }
-      html:not(.dark) #root .bg-white,
-      html:not(.dark) #root .bg-white\/95 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-white,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-white\/95 {
         background-color: #FFFFFF !important;
         color: #09090B !important;
       }
-      html:not(.dark) #root .bg-ice,
-      html:not(.dark) #root .bg-ice\/80,
-      html:not(.dark) #root .bg-slate-100,
-      html:not(.dark) #root .bg-gray-100 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-ice,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-ice\/80,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-slate-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-gray-100 {
         background-color: #F4F4F6 !important;
         color: #09090B !important;
       }
-      html:not(.dark) #root .bg-slate-200,
-      html:not(.dark) #root .bg-slate-200\/70 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-slate-200,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-slate-200\/70 {
         background-color: #E4E4E7 !important;
         color: #09090B !important;
       }
-      html:not(.dark) #root .text-navy,
-      html:not(.dark) #root .text-slate-900,
-      html:not(.dark) #root .text-slate-800,
-      html:not(.dark) #root .text-slate-700,
-      html:not(.dark) #root .text-gray-900,
-      html:not(.dark) #root .text-gray-800,
-      html:not(.dark) #root .text-gray-700 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-navy,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-slate-900,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-slate-800,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-slate-700,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-gray-900,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-gray-800,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-gray-700 {
         color: #09090B !important;
       }
-      html:not(.dark) #root .text-slate-600,
-      html:not(.dark) #root .text-slate-500,
-      html:not(.dark) #root .text-gray-500 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-slate-600,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-slate-500,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-gray-500 {
         color: #52525B !important;
       }
-      html:not(.dark) #root .text-teal,
-      html:not(.dark) #root .text-teal-dark,
-      html:not(.dark) #root .text-gold,
-      html:not(.dark) #root .text-blue-600,
-      html:not(.dark) #root .text-blue-700,
-      html:not(.dark) #root .text-indigo-600,
-      html:not(.dark) #root .text-purple-600,
-      html:not(.dark) #root .text-cyan-700 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-teal,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-teal-dark,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-gold,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-blue-600,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-blue-700,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-indigo-600,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-purple-600,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-cyan-700 {
         color: #D9262D !important;
       }
-      html:not(.dark) #root .bg-navy {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-navy {
         background-color: #0D0D11 !important;
         color: #FFFFFF !important;
       }
-      html:not(.dark) #root .bg-navy .text-white,
-      html:not(.dark) #root .bg-teal .text-white,
-      html:not(.dark) #root .bg-blue-600 .text-white,
-      html:not(.dark) #root button.bg-navy,
-      html:not(.dark) #root button.bg-teal {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-navy .text-white,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-teal .text-white,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-blue-600 .text-white,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root button.bg-navy,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root button.bg-teal {
         color: #FFFFFF !important;
       }
-      html:not(.dark) #root .bg-amber-50,
-      html:not(.dark) #root .bg-amber-50\/80,
-      html:not(.dark) #root .bg-amber-50\/90,
-      html:not(.dark) #root .bg-amber-100,
-      html:not(.dark) #root .from-amber-50 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50\/80,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50\/90,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .from-amber-50 {
         background-color: #FFF5F5 !important;
         background-image: none !important;
         border-color: rgba(255, 52, 59, 0.35) !important;
         color: #18181B !important;
       }
-      html:not(.dark) #root .text-amber-900,
-      html:not(.dark) #root .text-amber-950,
-      html:not(.dark) #root .text-amber-800 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-900,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-950,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-800 {
         color: #991B1B !important;
       }
-      html:not(.dark) #root .bg-gold\/25,
-      html:not(.dark) #root .bg-gold\/40,
-      html:not(.dark) #root .bg-blue-50,
-      html:not(.dark) #root .bg-blue-100,
-      html:not(.dark) #root .bg-indigo-50\/50,
-      html:not(.dark) #root .bg-indigo-100,
-      html:not(.dark) #root .bg-purple-100,
-      html:not(.dark) #root .bg-red-50,
-      html:not(.dark) #root .bg-red-100 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-gold\/25,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-gold\/40,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-blue-50,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-blue-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-indigo-50\/50,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-indigo-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-purple-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-red-50,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-red-100 {
         background-color: rgba(255, 52, 59, 0.1) !important;
         color: #991B1B !important;
         border-color: rgba(255, 52, 59, 0.3) !important;
       }
-      html:not(.dark) #root .border-slate-100,
-      html:not(.dark) #root .border-slate-200,
-      html:not(.dark) #root .border-slate-300,
-      html:not(.dark) #root .border-gray-200,
-      html:not(.dark) #root .border-gray-300 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .border-slate-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .border-slate-200,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .border-slate-300,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .border-gray-200,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .border-gray-300 {
         border-color: #E4E4E7 !important;
       }
-      html:not(.dark) #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-      html:not(.dark) #root select,
-      html:not(.dark) #root textarea {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root select,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root textarea {
         background-color: #FFFFFF !important;
         color: #09090B !important;
         border-color: #D4D4D8 !important;

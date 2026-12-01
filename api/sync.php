@@ -300,7 +300,7 @@ if ($action === 'save_payment_settings') {
 // 2. TEST EMAIL & BROADCAST
 // ==============================================================================
 if ($action === 'test_email' || $action === 'send_test_email') {
-    $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'digitalsnovaofficial@gmail.com');
+    $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'big4digitaladvisory@gmail.com');
     $testSubject = 'Welcome to Big 4 Digitals - Your Clinic HMS Portal is Ready! [SMTP TEST]';
     $testBody = '<div style="font-family: Arial, sans-serif; background: #030712; color: #fff; padding: 20px; border-radius: 12px; border: 1px solid #00e5ff;">'
         . '<h2 style="color: #00e5ff;">Big 4 Digitals Gmail SMTP Test Successful</h2>'
@@ -338,7 +338,7 @@ if ($action === 'newsletter' || $action === 'send_broadcast') {
                 . '<h2 style="color: #00e5ff; margin-top: 0;">Big 4 Digitals Official Announcement</h2>'
                 . '<p style="color: #e2e8f0; font-size: 14px; line-height: 1.6;">' . nl2br(htmlspecialchars($messageText)) . '</p>'
                 . '<div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8;">'
-                . 'Sent by Big 4 Digitals Official (<a href="mailto:digitalsnovaofficial@gmail.com" style="color: #00e5ff;">digitalsnovaofficial@gmail.com</a>)'
+                . 'Sent by Big 4 Digitals Official (<a href="mailto:big4digitaladvisory@gmail.com" style="color: #00e5ff;">big4digitaladvisory@gmail.com</a>)'
                 . '</div></div></body></html>';
             dnSendGmailSmtp($email, $subject, $broadcastHtml);
             $sentCount++;
@@ -431,7 +431,7 @@ if ($action === 'submit_lead') {
         . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
         . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
         . '</div></div>';
-    dnSendGmailSmtp('digitalsnovaofficial@gmail.com', "New Website Lead ({$source}): {$name}", $leadHtml);
+    dnSendGmailSmtp('big4digitaladvisory@gmail.com', "New Website Lead ({$source}): {$name}", $leadHtml);
 
     echo json_encode([
         'success' => true,
@@ -468,9 +468,20 @@ if ($action === 'register_tenant' || $action === 'register') {
     $ownerName = trim((string)($tenant['ownerName'] ?? ($tenant['adminName'] ?? ($tenant['adminUser']['name'] ?? ($storeName . ' Owner')))));
     $ownerPhone = trim((string)($tenant['phone'] ?? ($tenant['adminUser']['phone'] ?? '')));
     $ownerEmail = trim((string)($tenant['email'] ?? ($tenant['adminUser']['email'] ?? '')));
-    $cleanPhone = preg_replace('/[^0-9]/', '', $ownerPhone);
+    $cleanPhone = dnNormalizePhoneKey($ownerPhone);
     $cleanEmail = strtolower($ownerEmail);
     $explicitId = trim((string)($tenant['id'] ?? ''));
+
+    if (strlen($cleanPhone) < 7) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'A valid phone / WhatsApp number is required to register.']);
+        exit();
+    }
+    if ($cleanEmail === '' || !filter_var($cleanEmail, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'A valid email address is required to register.']);
+        exit();
+    }
 
     $tenants = dnGetUnifiedTenants($dataDir);
 
@@ -478,7 +489,8 @@ if ($action === 'register_tenant' || $action === 'register') {
     foreach ($tenants as $existing) {
         $exId = (string)($existing['id'] ?? '');
         $exSub = dnSanitizeSubdomain($existing['subdomain'] ?? '');
-        $exPhone = preg_replace('/[^0-9]/', '', (string)($existing['phone'] ?? ($existing['adminUser']['phone'] ?? '')));
+        $exPhone = dnNormalizePhoneKey($existing['phone'] ?? ($existing['adminUser']['phone'] ?? ''));
+        $exWa = dnNormalizePhoneKey($existing['whatsappNumber'] ?? '');
         $exEmail = strtolower(trim((string)($existing['email'] ?? ($existing['adminUser']['email'] ?? ''))));
 
         if ($allowUpdate && $explicitId !== '' && $exId === $explicitId) {
@@ -486,24 +498,35 @@ if ($action === 'register_tenant' || $action === 'register') {
         }
         if ($exSub === $subdomain) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'error' => "Store subdomain \"{$subdomain}\" is already registered. Please sign in or choose another store name."]);
+            echo json_encode(['success' => false, 'error' => "Clinic subdomain \"{$subdomain}\" is already registered. Please sign in or choose another clinic name."]);
             exit();
         }
-        if (strlen($cleanPhone) >= 7 && $exPhone === $cleanPhone) {
+        if ($exPhone === $cleanPhone || ($exWa !== '' && $exWa === $cleanPhone)) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'error' => 'An account with this phone number already exists.']);
+            echo json_encode(['success' => false, 'error' => 'This phone number is already registered. Please sign in to your existing account and subscribe to activate.']);
             exit();
         }
-        if ($cleanEmail !== '' && $exEmail !== '' && $exEmail === $cleanEmail) {
+        if ($exEmail !== '' && $exEmail === $cleanEmail) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'error' => 'An account with this email address already exists.']);
+            echo json_encode(['success' => false, 'error' => 'This email address is already registered. Please sign in to your existing account and subscribe to activate.']);
+            exit();
+        }
+    }
+
+    $deletedTenantsCheck = dnReadUnifiedJson($deletedTenantsFile, 'deleted_tenants.json', []);
+    foreach ($deletedTenantsCheck as $dt) {
+        $dtPhone = dnNormalizePhoneKey($dt['phone'] ?? '');
+        $dtEmail = strtolower(trim((string)($dt['email'] ?? '')));
+        if (($dtPhone !== '' && $dtPhone === $cleanPhone) || ($dtEmail !== '' && $dtEmail === $cleanEmail)) {
+            http_response_code(409);
+            echo json_encode(['success' => false, 'error' => 'A free trial or account has already been used with this email or phone number. Please contact Big 4 Digitals support to activate a subscription.']);
             exit();
         }
     }
 
     $planType = !empty($tenant['planType']) ? $tenant['planType'] : 'TRIAL_3_DAYS';
     $activationKeyInput = strtoupper(trim((string)($tenant['activationKey'] ?? '')));
-    $businessType = !empty($tenant['businessType']) ? $tenant['businessType'] : (!empty($tenant['business_type']) ? $tenant['business_type'] : 'Retail Mart / General Store');
+    $businessType = !empty($tenant['businessType']) ? $tenant['businessType'] : (!empty($tenant['business_type']) ? $tenant['business_type'] : 'Clinic / Hospital');
     $rawSec = $tenant['vertical'] ?? ($tenant['sector'] ?? ($tenant['storeType'] ?? ''));
     $vertical = !empty($rawSec) ? dnNormalizeSectorCode($rawSec) : dnNormalizeSectorCode($businessType . ' ' . $storeName);
 
@@ -702,7 +725,7 @@ if ($action === 'register_tenant' || $action === 'register') {
         . '<strong>Phone:</strong> ' . htmlspecialchars($ownerPhone) . '<br>'
         . '<strong>Email:</strong> ' . htmlspecialchars($ownerEmail) . '<br>'
         . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p></div>';
-    dnSendGmailSmtp('digitalsnovaofficial@gmail.com', "New Store Provisioned: {$storeName} [{$planName}]", $adminHtml);
+    dnSendGmailSmtp('big4digitaladvisory@gmail.com', "New Store Provisioned: {$storeName} [{$planName}]", $adminHtml);
 
     echo json_encode([
         'success' => true,
@@ -959,7 +982,15 @@ if ($action === 'login') {
             }
         }
 
-        dnNormalizeTenantState($matchedTenant, $effectivePlans);
+        if (dnNormalizeTenantState($matchedTenant, $effectivePlans)) {
+            foreach ($tenants as $tIdx => $tItem) {
+                if (($tItem['id'] ?? '') === ($matchedTenant['id'] ?? '')) {
+                    $tenants[$tIdx] = $matchedTenant;
+                    dnSaveUnifiedTenants($dataDir, $tenants);
+                    break;
+                }
+            }
+        }
         $expectedPass = trim((string)($matchedTenant['adminPassword'] ?? ($matchedTenant['adminUser']['password'] ?? '123')));
         $cleanPass = trim($password);
         $passMatches = hash_equals($expectedPass, $password) || hash_equals($expectedPass, $cleanPass);
