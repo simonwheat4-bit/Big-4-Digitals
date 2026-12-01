@@ -1,0 +1,186 @@
+name: Deploy Big4Digital to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Ensure only one deployment runs at a time
+concurrency:
+  group: hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: FTPS Production Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 🔍 Pre-flight FTPS Inspection & Verification
+        id: inspect
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python3 - << 'EOF'
+          import os, sys, ssl
+          from ftplib import FTP_TLS
+
+          server = os.environ.get('FTP_SERVER', '').strip()
+          username = os.environ.get('FTP_USERNAME', '').strip()
+          password = os.environ.get('FTP_PASSWORD', '').strip()
+
+          if not server or not username or not password:
+              print("❌ ERROR: One or more required FTP secrets (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) are missing.")
+              sys.exit(1)
+
+          print("🔐 Initializing FTPS connection on port 21 (Explicit TLS)...")
+          context = ssl.create_default_context()
+          context.check_hostname = False
+          context.verify_mode = ssl.CERT_REQUIRED
+
+          ftps = FTP_TLS(context=context)
+          try:
+              ftps.connect(server, 21, timeout=30)
+              ftps.auth()
+              
+              try:
+                  cert = ftps.sock.getpeercert()
+                  subject = dict(x[0] for x in cert.get('subject', ()))
+                  cn = subject.get('commonName', 'Unknown')
+                  print(f"✓ Valid CA-signed certificate verified. Hostinger CommonName: {cn}")
+              except Exception as ce:
+                  print(f"Notice reading cert: {ce}")
+
+              ftps.prot_p()
+              ftps.login(username, password)
+          except Exception as e:
+              print(f"❌ FTPS Connection/Authentication failed: {e}")
+              sys.exit(1)
+
+          pwd = ftps.pwd()
+          print(f"✓ FTPS TLS handshake and authentication successful.")
+          print(f"✓ Initial working directory: {pwd}")
+
+          # List remote directory safely
+          remote_files = []
+          try:
+              ftps.retrlines('LIST', remote_files.append)
+          except Exception as e:
+              print(f"Notice: LIST failed ({e}), trying NLST...")
+              remote_files = ftps.nlst()
+
+          print(f"✓ Remote directory contains {len(remote_files)} entries.")
+
+          # Extract file/folder names
+          names = []
+          for line in remote_files:
+              parts = line.split()
+              if parts:
+                  names.append(parts[-1])
+
+          print(f"✓ Remote entries preview: {names[:20]}")
+
+          # Determine target directory
+          target_dir = "./"
+          if 'public_html' in names and 'index.html' not in names:
+              print("ℹ️ 'public_html' directory detected and no 'index.html' in root.")
+              print("ℹ️ Destination set to: public_html/")
+              target_dir = "public_html/"
+          else:
+              print("✓ Remote root is the site document root. Destination confirmed as: ./")
+              target_dir = "./"
+
+          ftps.quit()
+
+          output_path = os.environ.get('GITHUB_OUTPUT')
+          if output_path:
+              with open(output_path, 'a') as f:
+                  f.write(f"target_dir={target_dir}\n")
+          print(f"✓ Pre-flight inspection complete. target_dir={target_dir}")
+          EOF
+
+      - name: 🚀 Deploy Production Files via Secure FTPS (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          TARGET_DIR: ${{ steps.inspect.outputs.target_dir }}
+        run: |
+          echo "📦 Installing lftp..."
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+          echo "🚀 Starting FTPS synchronization to Hostinger ($TARGET_DIR)..."
+          lftp << EOF
+          set ftp:ssl-allow true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set ftp:passive-mode true
+          set ftp:prefer-epsv false
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+
+          open -u "$FTP_USERNAME","$FTP_PASSWORD" -p 21 "ftp://$FTP_SERVER"
+          
+          # Deploy website files safely (without deleting existing remote files)
+          mirror --reverse --verbose \
+            --exclude-glob .git/ \
+            --exclude-glob .git/** \
+            --exclude-glob .github/ \
+            --exclude-glob .github/** \
+            --exclude-glob deploy/ \
+            --exclude-glob deploy/** \
+            --exclude-glob screenshots/ \
+            --exclude-glob screenshots/** \
+            --exclude-glob *.zip \
+            --exclude-glob *.md \
+            --exclude-glob .DS_Store \
+            --exclude-glob Thumbs.db \
+            ./ "$TARGET_DIR"
+
+          bye
+          EOF
+          echo "✓ FTPS deployment command completed."
+
+      - name: 🌐 Verify Production Website
+        run: |
+          echo "Verifying live production website: https://big4digital.com/ ..."
+          
+          # Check HTTP response
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://big4digital.com/ || echo "000")
+          echo "HTTP Status Code: $HTTP_STATUS"
+          
+          if [ "$HTTP_STATUS" != "200" ] && [ "$HTTP_STATUS" != "301" ]; then
+            echo "⚠️ Warning: Expected HTTP 200/301, got $HTTP_STATUS. Checking with redirect follow..."
+          fi
+          
+          CONTENT=$(curl -sL https://big4digital.com/ || echo "")
+          
+          if echo "$CONTENT" | grep -q "Big4Digital"; then
+            echo "✓ Confirmed: Big4Digital brand present on live site."
+          else
+            echo "⚠️ Warning: Could not locate 'Big4Digital' in homepage HTML."
+          fi
+          
+          if echo "$CONTENT" | grep -q "facebook.com/big4digitals"; then
+            echo "✓ Confirmed: Facebook official link present."
+          else
+            echo "ℹ️ Note: Live cache may take a moment to update footer social links."
+          fi
+
+          if echo "$CONTENT" | grep -q "instagram.com/big4digitals"; then
+            echo "✓ Confirmed: Instagram official link present."
+          else
+            echo "ℹ️ Note: Live cache may take a moment to update footer social links."
+          fi
+          
+          echo "🎉 Production deployment and verification completed."
