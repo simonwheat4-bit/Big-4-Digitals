@@ -68,8 +68,8 @@
         }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d5"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d5">
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d6"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d6">
     <link rel="stylesheet" href="/css/style.css?v=2.1">
     <link rel="stylesheet" href="/css/responsive.css">
 
@@ -865,6 +865,16 @@
         color: #FFFFFF !important;
         border-color: rgba(255, 255, 255, 0.1) !important;
       }
+      html.dark body:not(:has(.b4d-auth-overlay)) #root [class*="bg-white"],
+      html.dark body:not(:has(.b4d-auth-overlay)) #root [class*="bg-ice"],
+      html.dark body:not(:has(.b4d-auth-overlay)) #root .bg-slate-800,
+      html.dark body:not(:has(.b4d-auth-overlay)) #root .bg-slate-800\/80,
+      html.dark body:not(:has(.b4d-auth-overlay)) #root .dark\:bg-slate-800,
+      html.dark body:not(:has(.b4d-auth-overlay)) #root .bg-slate-200,
+      html.dark body:not(:has(.b4d-auth-overlay)) #root .bg-slate-200\/70 {
+        background-color: #141419 !important;
+        color: #FFFFFF !important;
+      }
       html.dark #root .bg-white:not(input):not(select):not(textarea),
       html.dark #root .bg-white\/95,
       html.dark #root .bg-ice,
@@ -875,6 +885,38 @@
       html.dark #root .bg-slate-200,
       html.dark #root .bg-slate-200\/70 {
         background-color: #141419 !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root [class*="bg-amber-50"],
+      html.dark #root [class*="bg-amber-100"],
+      html.dark #root [class*="bg-emerald-50"],
+      html.dark #root [class*="bg-emerald-100"],
+      html.dark #root [class*="bg-purple-50"],
+      html.dark #root [class*="bg-purple-100"],
+      html.dark #root .from-amber-50,
+      html.dark #root .from-emerald-500\/10.via-teal-500\/10.to-blue-500\/10 {
+        background-color: #16161C !important;
+        background-image: none !important;
+        border-color: rgba(255, 52, 59, 0.42) !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root [class*="bg-cyan-"] {
+        background-color: rgba(255, 52, 59, 0.16) !important;
+        border-color: rgba(255, 52, 59, 0.45) !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root .text-emerald-950,
+      html.dark #root .text-emerald-900,
+      html.dark #root .text-emerald-800,
+      html.dark #root .text-emerald-700,
+      html.dark #root .text-emerald-600,
+      html.dark #root .text-emerald-400,
+      html.dark #root .text-purple-950,
+      html.dark #root .text-purple-900,
+      html.dark #root .text-purple-800,
+      html.dark #root .text-purple-700,
+      html.dark #root .text-cyan-900,
+      html.dark #root .text-cyan-800 {
         color: #FFFFFF !important;
       }
       html.dark #root .bg-navy {
@@ -1088,19 +1130,28 @@
       html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root button.bg-teal {
         color: #FFFFFF !important;
       }
-      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50,
-      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50\/80,
-      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-50\/90,
-      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-amber-100,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-amber-50"],
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-amber-100"],
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-emerald-50"],
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-purple-50"],
       html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .from-amber-50 {
         background-color: #FFF5F5 !important;
         background-image: none !important;
         border-color: rgba(255, 52, 59, 0.35) !important;
         color: #18181B !important;
       }
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root [class*="bg-cyan-"] {
+        background-color: rgba(255, 52, 59, 0.1) !important;
+        border-color: rgba(255, 52, 59, 0.35) !important;
+        color: #991B1B !important;
+      }
       html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-900,
       html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-950,
-      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-800 {
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-amber-800,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-purple-950,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-purple-900,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-cyan-800,
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .text-emerald-950 {
         color: #991B1B !important;
       }
       html:not(.dark) body:not(:has(.b4d-auth-overlay)) #root .bg-gold\/25,
