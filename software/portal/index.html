@@ -22,9 +22,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Big4Digital Software Portal — Clinic &amp; Hospital Management System</title>
     <script>
-      // Sector pre-selection & one-time fresh reset for clean Black/Red/White rollout
+      // Sector pre-selection, live pricing pre-sync, & one-time fresh reset
       try {
         localStorage.setItem('digitalsnova_active_sector', 'CLINIC_HMS');
+        fetch('/software/portal/api/sync.php?action=get_pricing_plans&_t=' + Date.now(), { cache: 'no-store' })
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            if (d && d.success && d.plans) {
+              localStorage.setItem('digitalsnova_global_pricing', JSON.stringify(d.plans));
+              window.dispatchEvent(new Event('storage'));
+            }
+          }).catch(function() {});
         if (!localStorage.getItem('b4d_fresh_reset_20261201_v3')) {
           [
             'digitalsnova_registered_tenants',
@@ -60,8 +68,8 @@
         }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d4"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d4">
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d5"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d5">
     <link rel="stylesheet" href="/css/style.css?v=2.1">
     <link rel="stylesheet" href="/css/responsive.css">
 

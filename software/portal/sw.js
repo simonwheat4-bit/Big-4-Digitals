@@ -1,5 +1,5 @@
 // Big4Digital Enterprise HMS Offline Service Worker & PWA Cache
-const CACHE_NAME = 'big4digital-hms-v20261201b4d4';
+const CACHE_NAME = 'big4digital-hms-v20261201b4d5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -10,9 +10,9 @@ const PRECACHE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './assets/index-DNv15Live.js',
-  './assets/index-DNv15Live.js?v=20261201b4d4',
+  './assets/index-DNv15Live.js?v=20261201b4d5',
   './assets/index-Db2yxC1M.css',
-  './assets/index-Db2yxC1M.css?v=20261201b4d4',
+  './assets/index-Db2yxC1M.css?v=20261201b4d5',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap'
 ];
 

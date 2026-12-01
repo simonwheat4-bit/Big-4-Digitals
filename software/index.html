@@ -686,7 +686,14 @@
 
     .hms-plan-card.featured {
       border: 2px solid #FF343B;
-      box-shadow: 0 16px 40px rgba(255, 52, 59, 0.12);
+      box-shadow: 0 16px 40px rgba(255, 52, 59, 0.14);
+    }
+
+    .hms-plan-card.enterprise {
+      background: #111111;
+      border: 2px solid #FF343B;
+      color: #FFFFFF;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
     }
 
     .hms-plan-ribbon {
@@ -703,6 +710,22 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(255, 52, 59, 0.35);
+    }
+
+    .hms-plan-card.enterprise .hms-plan-ribbon {
+      background: #111111;
+      border: 1.5px solid #FF343B;
+      color: #FFFFFF;
+    }
+
+    .hms-plan-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #FF343B;
+      margin: 0 0 8px;
     }
 
     .hms-plan-name {
@@ -713,11 +736,19 @@
       margin: 0 0 8px;
     }
 
+    .hms-plan-card.enterprise .hms-plan-name {
+      color: #FFFFFF;
+    }
+
     .hms-plan-desc {
       font-size: 13px;
       color: #666666;
       line-height: 1.5;
-      margin: 0 0 24px;
+      margin: 0 0 22px;
+    }
+
+    .hms-plan-card.enterprise .hms-plan-desc {
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .hms-plan-price {
@@ -726,21 +757,125 @@
       font-weight: 700;
       color: #111111;
       margin: 0 0 6px;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .hms-plan-price span {
+    .hms-plan-card.enterprise .hms-plan-price {
+      color: #FFFFFF;
+    }
+
+    .hms-plan-price .hms-currency {
+      font-size: 14px;
+      font-weight: 700;
+      color: #666666;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .hms-plan-card.featured .hms-plan-price,
+    .hms-plan-card.featured .hms-plan-price .hms-currency {
+      color: #FF343B;
+    }
+
+    .hms-plan-card.enterprise .hms-plan-price .hms-currency {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .hms-plan-price span.hms-period {
       font-size: 15px;
       font-weight: 500;
       color: #888888;
       font-family: 'Poppins', sans-serif;
     }
 
+    .hms-plan-card.enterprise .hms-plan-price span.hms-period {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
     .hms-plan-terms {
       font-size: 12px;
-      color: #888888;
-      margin: 0 0 24px;
-      padding-bottom: 24px;
+      font-weight: 600;
+      color: #FF343B;
+      margin: 0 0 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #EAEAEA;
+    }
+
+    .hms-plan-card.enterprise .hms-plan-terms {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .hms-plan-card.enterprise .hms-plan-features li {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .hms-plan-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .hms-btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 9999px;
+      border: 1px solid #DCDCD8;
+      background: #F7F7F5;
+      color: #111111 !important;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .hms-btn-download:hover {
+      border-color: #FF343B;
+      color: #FF343B !important;
+      background: #FFF5F5;
+    }
+
+    .hms-plan-card.enterprise .hms-btn-download {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF !important;
+    }
+
+    .hms-plan-card.enterprise .hms-btn-download:hover {
+      background: rgba(255, 52, 59, 0.14);
+      border-color: #FF343B;
+      color: #FFFFFF !important;
+    }
+
+    .hms-btn-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 9999px;
+      background: #111111;
+      color: #FFFFFF !important;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid #111111;
+      transition: all 0.25s ease;
+    }
+
+    .hms-btn-dark:hover {
+      background: #FF343B;
+      border-color: #FF343B;
+      transform: translateY(-2px);
     }
 
     .hms-plan-features {
@@ -1592,60 +1727,81 @@
       <p class="hms-sub-main">Zero setup fees. Zero hidden maintenance contracts. Choose the subscription model that fits your healthcare facility's size.</p>
 
       <div class="hms-pricing-grid">
-        <!-- Plan 1 -->
+        <!-- Plan 1: Flexible Monthly -->
         <div class="hms-plan-card">
           <div>
-            <div class="hms-plan-name">Starter Clinic</div>
-            <p class="hms-plan-desc">Ideal for solo practitioners, private OPD consult clinics, and dental studios.</p>
-            <div class="hms-plan-price">PKR 7,999 <span>/ month</span></div>
-            <div class="hms-plan-terms">Billed monthly &bull; Cancel anytime</div>
+            <div class="hms-plan-kicker">STANDARD MONTHLY</div>
+            <div class="hms-plan-name">Flexible Monthly Plan</div>
+            <p class="hms-plan-desc">Full system access with month-to-month flexibility and zero long-term lock-in.</p>
+            <div class="hms-plan-price"><span class="hms-currency">PKR</span> <span id="b4d-price-monthly">7,999</span> <span class="hms-period">/ month</span></div>
+            <div class="hms-plan-terms" id="b4d-trial-pill">Includes 3-Day Free Full Trial</div>
             <ul class="hms-plan-features">
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Single Doctor &amp; 1 Reception Counter</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Digital OPD Queue &amp; Token Slips</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Patient EMR &amp; History Tracking</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Thermal Clinical Billing</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Standard WhatsApp E-Slips</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Full OPD, Treatment Ledgers &amp; Clinic POS</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Branch Ready (Isolated Staff Counters)</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 100% Offline Failover + Auto Cloud Sync</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Owner PIN Discount Lock &amp; Edit Audit Trail</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> WhatsApp Digital Receipts &amp; Z-Report Closing</li>
             </ul>
           </div>
-          <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-secondary">Launch 3-Day Trial</a>
+          <div class="hms-plan-actions">
+            <a href="/software/portal/?sector=CLINIC_HMS&amp;mode=register&amp;billing=MONTHLY" class="hms-btn-dark">Start Monthly Plan &rarr;</a>
+            <a href="/software/portal/downloads/Big4Digital-Clinic-HMS-Windows-Setup.bat" download class="hms-btn-download">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              Download for Windows PC
+            </a>
+          </div>
         </div>
 
-        <!-- Plan 2 (Featured) -->
+        <!-- Plan 2: 1-Year Annual Pro (Featured) -->
         <div class="hms-plan-card featured">
-          <div class="hms-plan-ribbon">MOST POPULAR HOSPITAL PLAN</div>
+          <div class="hms-plan-ribbon">&#9733; MOST POPULAR &bull; 2 MONTHS FREE</div>
           <div>
-            <div class="hms-plan-name">Professional Hospital</div>
-            <p class="hms-plan-desc">For polyclinics, aesthetic centers, and mid-sized healthcare facilities.</p>
-            <div class="hms-plan-price">PKR 14,999 <span>/ month</span></div>
-            <div class="hms-plan-terms">Annual billing available with 2 months free</div>
+            <div class="hms-plan-kicker">ANNUAL PRO (1-YEAR)</div>
+            <div class="hms-plan-name">1-Year Annual Pro</div>
+            <p class="hms-plan-desc">Pay for 10 months and get <strong>2 full months free</strong> plus complimentary data setup.</p>
+            <div class="hms-plan-price"><span class="hms-currency">PKR</span> <span id="b4d-price-yearly">79,990</span> <span class="hms-period">/ year</span></div>
+            <div class="hms-plan-terms" id="b4d-save-yearly">Equivalent to PKR 6,665/mo &bull; Save PKR 15,998</div>
             <ul class="hms-plan-features">
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Up to 5 Doctors &amp; 3 Reception Counters</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Doctor Fee Revenue Split Calculations</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Session Treatment Dues Ledgers</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> In-House Pharmacy Batch Expiry Dispensing</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 4-Digit Security PIN Anti-Fraud Discounts</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Automated Daily Z-Reports</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Everything in Monthly Plan (2 Months FREE)</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Priority WhatsApp &amp; Remote AnyDesk Onboarding</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Custom Clinic Logo, Address &amp; Receipt Header Setup</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Free Import of Existing Patient &amp; Treatment Lists</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Automated Nightly Cloud Database Backups</li>
             </ul>
           </div>
-          <a href="/software/portal/?sector=CLINIC_HMS" class="hms-btn-primary">Launch 3-Day Trial</a>
+          <div class="hms-plan-actions">
+            <a href="/software/portal/?sector=CLINIC_HMS&amp;mode=register&amp;billing=YEARLY" class="hms-btn-primary">Get 1-Year Annual Pro &rarr;</a>
+            <a href="/software/portal/downloads/Big4Digital-Clinic-HMS-Windows-Setup.bat" download class="hms-btn-download">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              Download for Windows PC
+            </a>
+          </div>
         </div>
 
-        <!-- Plan 3 -->
-        <div class="hms-plan-card">
+        <!-- Plan 3: 3-Year Enterprise License -->
+        <div class="hms-plan-card enterprise">
+          <div class="hms-plan-ribbon">36-MONTH LOCK &bull; MAX ROI</div>
           <div>
-            <div class="hms-plan-name">Enterprise Network</div>
-            <p class="hms-plan-desc">For multi-branch hospital systems, clinical chains, and health networks.</p>
-            <div class="hms-plan-price">Custom <span>Enterprise</span></div>
-            <div class="hms-plan-terms">Tailored SLA &amp; dedicated cloud hosting</div>
+            <div class="hms-plan-kicker">3-YEAR LONG TERM</div>
+            <div class="hms-plan-name">3-Year Enterprise License</div>
+            <p class="hms-plan-desc">Lock your rate for 36 full months with zero monthly billing renewals and VIP onboarding.</p>
+            <div class="hms-plan-price"><span class="hms-currency">PKR</span> <span id="b4d-price-3year">229,000</span> <span class="hms-period">locked / 3 yrs</span></div>
+            <div class="hms-plan-terms" id="b4d-save-3year">Save PKR 58,964 &bull; No Monthly Renewals</div>
             <ul class="hms-plan-features">
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Doctors, Counters &amp; Branches</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Centralized Warehouse &amp; Pharmacy Transfer</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Custom Lab &amp; Diagnostic API Integrations</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Dedicated Account Manager &amp; On-Site Training</li>
-              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 99.9% Uptime Guarantee with Custom SLA</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Zero Monthly Subscription Bills for 36 Months</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Staff Logins &amp; Front-Desk Terminals</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Branch Executive Consolidation Included</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Dedicated Deployment Engineer &amp; Staff Training</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Cryptographic Offline License Key + All Updates</li>
             </ul>
           </div>
-          <a href="/contact-us.html" class="hms-btn-secondary">Contact Enterprise Sales</a>
+          <div class="hms-plan-actions">
+            <a href="/software/portal/?sector=CLINIC_HMS&amp;mode=register&amp;billing=3_YEARS" class="hms-btn-primary">Get 3-Year Enterprise &rarr;</a>
+            <a href="/software/portal/downloads/Big4Digital-Clinic-HMS-Windows-Setup.bat" download class="hms-btn-download">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              Download for Windows PC
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -1946,6 +2102,39 @@
           }
         });
       });
+      // 5. Live Super Admin Pricing Sync
+      fetch('/software/portal/api/sync.php?action=get_pricing_plans&_t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.success || !data.plans) return;
+          var p = data.plans;
+          var m = Number(p.clinicMonthly || p.monthlyFee || 7999);
+          var y = Number(p.clinicYearly || p.yearlyFee || 79990);
+          var t3 = Number(p.clinicThreeYear || p.threeYearFee || 229000);
+          var td = Number(p.trialDays || 3);
+
+          var elM = document.getElementById('b4d-price-monthly');
+          var elY = document.getElementById('b4d-price-yearly');
+          var elSY = document.getElementById('b4d-save-yearly');
+          var el3 = document.getElementById('b4d-price-3year');
+          var elS3 = document.getElementById('b4d-save-3year');
+          var elTr = document.getElementById('b4d-trial-pill');
+
+          if (elM) elM.textContent = m.toLocaleString('en-US');
+          if (elY) elY.textContent = y.toLocaleString('en-US');
+          if (elSY) {
+            var eqMo = Math.floor(y / 12);
+            var saveY = Math.max(0, (m * 12) - y);
+            elSY.textContent = 'Equivalent to PKR ' + eqMo.toLocaleString('en-US') + '/mo \u2022 Save PKR ' + saveY.toLocaleString('en-US');
+          }
+          if (el3) el3.textContent = t3.toLocaleString('en-US');
+          if (elS3) {
+            var save3 = Math.max(0, (m * 36) - t3);
+            elS3.textContent = 'Save PKR ' + save3.toLocaleString('en-US') + ' \u2022 No Monthly Renewals';
+          }
+          if (elTr) elTr.textContent = 'Includes ' + td + '-Day Free Full Trial';
+        })
+        .catch(function () {});
     });
   </script>
 </body>

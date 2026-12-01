@@ -255,10 +255,19 @@ if ($action === 'save_pricing_plans') {
     $plans = isset($body['plans']) && is_array($body['plans']) ? $body['plans'] : $body;
     if (!empty($plans) && is_array($plans)) {
         $plans['pricingVersion'] = 2;
+        if (isset($plans['clinicMonthly']) && is_numeric($plans['clinicMonthly'])) {
+            $plans['monthlyFee'] = intval($plans['clinicMonthly']);
+        }
+        if (isset($plans['clinicYearly']) && is_numeric($plans['clinicYearly'])) {
+            $plans['yearlyFee'] = intval($plans['clinicYearly']);
+        }
+        if (isset($plans['clinicThreeYear']) && is_numeric($plans['clinicThreeYear'])) {
+            $plans['threeYearFee'] = intval($plans['clinicThreeYear']);
+        }
         $plans = array_merge(dnGetCanonicalPricingDefaults(), $plans);
         dnWriteJsonFile($pricingFile, $plans);
         syncToSecondaryDataDirs('pricing_plans.json', $plans);
-        echo json_encode(['success' => true, 'message' => 'Sector pricing plans updated and synced across SaaS.', 'plans' => $plans]);
+        echo json_encode(['success' => true, 'message' => 'Clinic pricing plans updated and synced across SaaS and website.', 'plans' => dnGetEffectivePricingPlans($dataDir)]);
         exit();
     }
     http_response_code(400);
@@ -513,14 +522,24 @@ if ($action === 'register_tenant' || $action === 'register') {
         }
     }
 
-    $deletedTenantsCheck = dnReadUnifiedJson($deletedTenantsFile, 'deleted_tenants.json', []);
-    foreach ($deletedTenantsCheck as $dt) {
-        $dtPhone = dnNormalizePhoneKey($dt['phone'] ?? '');
-        $dtEmail = strtolower(trim((string)($dt['email'] ?? '')));
-        if (($dtPhone !== '' && $dtPhone === $cleanPhone) || ($dtEmail !== '' && $dtEmail === $cleanEmail)) {
-            http_response_code(409);
-            echo json_encode(['success' => false, 'error' => 'A free trial or account has already been used with this email or phone number. Please contact Big 4 Digitals support to activate a subscription.']);
-            exit();
+    // If this subdomain/phone/email was previously deleted by Super Admin, allow fresh re-registration by clearing it from deleted_tenants.json
+    $deletedTenantsList = dnReadUnifiedJson($deletedTenantsFile, 'deleted_tenants.json', []);
+    if (!empty($deletedTenantsList)) {
+        $filteredDeleted = [];
+        $deletedChanged = false;
+        foreach ($deletedTenantsList as $dt) {
+            $dtSub = dnSanitizeSubdomain($dt['subdomain'] ?? '');
+            $dtPhone = dnNormalizePhoneKey($dt['phone'] ?? '');
+            $dtEmail = strtolower(trim((string)($dt['email'] ?? '')));
+            if (($dtSub !== '' && $dtSub === $subdomain) || ($dtPhone !== '' && $dtPhone === $cleanPhone) || ($dtEmail !== '' && $dtEmail === $cleanEmail)) {
+                $deletedChanged = true;
+                continue;
+            }
+            $filteredDeleted[] = $dt;
+        }
+        if ($deletedChanged) {
+            dnWriteJsonFile($deletedTenantsFile, array_values($filteredDeleted));
+            syncToSecondaryDataDirs('deleted_tenants.json', array_values($filteredDeleted));
         }
     }
 
