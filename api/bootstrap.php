@@ -133,7 +133,7 @@ function dnResolveDataDir() {
 }
 
 function dnApplyFreshResetIfNeeded($dataDir) {
-    $resetFlag = $dataDir . '/.fresh_reset_20261201.flag';
+    $resetFlag = $dataDir . '/.fresh_reset_20261201_v2.flag';
     if (file_exists($resetFlag)) {
         return;
     }
@@ -163,6 +163,7 @@ function dnApplyFreshResetIfNeeded($dataDir) {
             }
         }
     }
+    @file_put_contents($dataDir . '/.notifs_seeded.flag', date('c'));
     @file_put_contents($resetFlag, date('c'));
 }
 
@@ -711,31 +712,7 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
 function dnGetUnifiedTenants($dataDir) {
     $primaryPath = $dataDir . '/tenants.json';
     $tenants = dnReadJsonFile($primaryPath, []);
-    $otherPaths = [
-        __DIR__ . '/data/tenants.json',
-        dirname(__DIR__) . '/portal/api/data/tenants.json'
-    ];
     $dirty = false;
-    foreach ($otherPaths as $op) {
-        if (realpath($op) !== realpath($primaryPath) && file_exists($op)) {
-            $other = dnReadJsonFile($op, []);
-            foreach ($other as $ot) {
-                $oSub = strtolower($ot['subdomain'] ?? '');
-                $oId = $ot['id'] ?? '';
-                $exists = false;
-                foreach ($tenants as $t) {
-                    if ((!empty($oSub) && strtolower($t['subdomain'] ?? '') === $oSub) || (!empty($oId) && ($t['id'] ?? '') === $oId)) {
-                        $exists = true;
-                        break;
-                    }
-                }
-                if (!$exists) {
-                    $tenants[] = $ot;
-                    $dirty = true;
-                }
-            }
-        }
-    }
 
     $deletedLookup = [];
     foreach (dnReadUnifiedJson($dataDir . '/deleted_tenants.json', 'deleted_tenants.json', []) as $dt) {
