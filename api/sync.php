@@ -4,12 +4,18 @@
 // Hostinger Shared Hosting Native PHP API
 // ==============================================================================
 
+if (function_exists('opcache_invalidate')) {
+    @opcache_invalidate(__DIR__ . '/bootstrap.php', true);
+}
 require_once __DIR__ . '/bootstrap.php';
 
 dnSendApiHeaders();
 dnHandleCorsPreflight();
 
 $dataDir = dnResolveDataDir();
+if (function_exists('dnApplyFreshResetIfNeeded')) {
+    dnApplyFreshResetIfNeeded($dataDir);
+}
 
 $tenantsFile = $dataDir . '/tenants.json';
 $notifsFile = $dataDir . '/notifications.json';
