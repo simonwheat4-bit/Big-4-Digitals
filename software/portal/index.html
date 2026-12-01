@@ -60,8 +60,8 @@
         }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d2"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d2">
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d3"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d3">
     <link rel="stylesheet" href="/css/style.css?v=2.1">
     <link rel="stylesheet" href="/css/responsive.css">
 
@@ -104,7 +104,7 @@
         z-index: 0;
       }
 
-      /* Ensure React portal sits cleanly above background and remove photo/shade once logged in */
+      /* Ensure React portal sits cleanly above background; hide website header inside logged-in software & PWA */
       #root {
         position: relative;
         z-index: 2;
@@ -112,17 +112,30 @@
       }
       body:not(:has(.b4d-auth-overlay)) {
         background-image: none !important;
+      }
+      html.dark body:not(:has(.b4d-auth-overlay)) {
         background-color: #09090B !important;
+      }
+      html:not(.dark) body:not(:has(.b4d-auth-overlay)) {
+        background-color: #F4F4F6 !important;
       }
       body:not(:has(.b4d-auth-overlay))::before {
         display: none !important;
       }
-      body:not(:has(.b4d-auth-overlay)) #root {
-        padding-top: 77px;
+      body:not(:has(.b4d-auth-overlay)) .b4d-portal-header,
+      body:not(:has(.b4d-auth-overlay)) #fullscreenMenu {
+        display: none !important;
       }
-      @media (max-width: 1150px) {
-        body:not(:has(.b4d-auth-overlay)) #root {
-          padding-top: 73px;
+      body:not(:has(.b4d-auth-overlay)) #root {
+        padding-top: 0 !important;
+      }
+      @media (display-mode: standalone) {
+        .b4d-portal-header,
+        #fullscreenMenu {
+          display: none !important;
+        }
+        #root {
+          padding-top: 0 !important;
         }
       }
 
@@ -716,66 +729,13 @@
 
     <style id="b4d-software-theme">
       /* =========================================================
-         BIG4DIGITAL COMPLETE SOFTWARE THEME: BLACK • RED • WHITE
-         Matches https://big4digital.com/ Website Brand Identity
+         BIG4DIGITAL SOFTWARE THEME: BLACK • RED • WHITE (LIGHT & DARK)
          ========================================================= */
-      html.dark body,
-      body:not(:has(.b4d-auth-overlay)) {
-        background-color: #09090B !important;
-        color: #FFFFFF !important;
-      }
 
-      /* Main App Shell & Canvas */
-      #root > div,
-      #root main,
-      #root [class*="bg-[#0B0F19]"],
-      #root [class*="bg-[#F8FAFC]"],
-      #root .bg-slate-50,
-      #root .bg-slate-100,
-      #root .bg-gray-50,
-      #root .bg-gray-100,
-      #root .dark\:bg-slate-950 {
-        background-color: #09090B !important;
-        color: #FFFFFF !important;
-      }
-
-      /* Sidebar & Dark Structural Containers */
-      #root aside,
-      #root .bg-slate-900,
-      #root .bg-slate-950,
-      #root .dark\:bg-slate-900,
-      #root .bg-navy-light {
-        background-color: #0E0E12 !important;
-        color: #FFFFFF !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
-      }
-
-      #root aside {
-        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-      }
-
-      /* Cards, Panels & Elevated Surfaces */
-      #root .bg-white:not(input):not(select):not(textarea),
-      #root .bg-slate-800,
-      #root .dark\:bg-slate-800,
-      #root .bg-slate-200 {
-        background-color: #141419 !important;
-        color: #FFFFFF !important;
-      }
-
-      /* Selected / Highlighted Dark Cards (previously bg-navy) */
-      #root .bg-navy {
-        background-color: #121217 !important;
-        color: #FFFFFF !important;
-      }
-      #root button.bg-navy,
-      #root div.bg-navy.rounded-2xl,
-      #root div.bg-navy.rounded-xl {
-        border-color: rgba(255, 52, 59, 0.65) !important;
-        box-shadow: 0 8px 28px rgba(255, 52, 59, 0.14) !important;
-      }
-
-      /* Primary Brand Accent: Blue/Indigo/Purple/Cyan/Emerald/Gold -> Big4Digital Red (#FF343B) */
+      /* 1. SHARED BRAND ACCENTS (BOTH LIGHT & DARK): ALL BLUE/TEAL/PURPLE -> RED (#FF343B) */
+      #root .bg-teal,
+      #root .bg-teal-dark,
+      #root .hover\:bg-teal-dark:hover,
       #root .bg-blue-600,
       #root .bg-blue-500,
       #root .bg-indigo-600,
@@ -797,6 +757,7 @@
         color: #FFFFFF !important;
         border-color: #FF343B !important;
       }
+      #root .bg-teal:hover,
       #root .bg-blue-600:hover,
       #root .hover\:bg-blue-700:hover,
       #root .hover\:bg-blue-600:hover,
@@ -810,7 +771,33 @@
         color: #FFFFFF !important;
       }
 
-      /* Top Broadcast Banner & Dark Gradient Cards -> Pure Black + Red Accent */
+      /* Black Sidebar stays signature Big4Digital Black in BOTH modes */
+      #root aside,
+      #root aside .bg-navy {
+        background-color: #0D0D11 !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+      }
+      #root aside {
+        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+      }
+      #root aside .text-navy,
+      #root aside .text-slate-900,
+      #root aside .text-slate-800,
+      #root aside .text-slate-700 {
+        color: #FFFFFF !important;
+      }
+      #root aside .text-slate-400,
+      #root aside .text-slate-500 {
+        color: #A1A1AA !important;
+      }
+      #root aside .text-blue-400,
+      #root aside .text-gold,
+      #root aside .text-gold-bright {
+        color: #FF4D54 !important;
+      }
+
+      /* Top Broadcast Banner & Dark Header Cards */
       #root .via-blue-950.to-indigo-950,
       #root .from-navy.via-navy-light.to-blue-950,
       #root .from-slate-950.via-slate-900.to-amber-950 {
@@ -819,133 +806,11 @@
         border-color: rgba(255, 52, 59, 0.35) !important;
         color: #FFFFFF !important;
       }
-      #root .from-emerald-500\/10.via-teal-500\/10.to-blue-500\/10 {
-        background-color: rgba(255, 52, 59, 0.12) !important;
-        background-image: none !important;
-        border-color: rgba(255, 52, 59, 0.4) !important;
-      }
-      #root .text-cyan-300,
-      #root .text-cyan-400,
-      #root .text-cyan-700,
-      #root .hover\:text-cyan-700:hover,
-      #root .hover\:text-emerald-700:hover,
-      #root .hover\:text-purple-700:hover {
-        color: #FF6B70 !important;
-      }
 
-      #root .bg-gold\/25,
-      #root .bg-gold\/40,
-      #root .bg-blue-500\/15,
-      #root .bg-indigo-500\/15,
-      #root .bg-purple-500\/15,
-      #root .bg-indigo-50\/50,
-      #root .bg-indigo-100,
-      #root .bg-purple-100,
-      #root .bg-blue-50,
-      #root .bg-blue-100 {
-        background-color: rgba(255, 52, 59, 0.15) !important;
-        color: #FFFFFF !important;
-        border-color: rgba(255, 52, 59, 0.4) !important;
-      }
-
-      /* Text Colors: Crisp White & High-Contrast Muted Gray */
-      #root .text-navy,
-      #root .text-slate-900,
-      #root .text-slate-800,
-      #root .text-slate-700,
-      #root .text-gray-900,
-      #root .text-gray-800,
-      #root .text-gray-700 {
-        color: #FFFFFF !important;
-      }
-      #root .text-slate-600,
-      #root .text-slate-500,
-      #root .text-slate-400,
-      #root .text-slate-300,
-      #root .text-gray-500,
-      #root .text-gray-400,
-      #root .text-ice\/90 {
-        color: #B4B4BD !important;
-      }
-
-      /* Brand Accent Text */
-      #root .text-gold,
-      #root .text-gold-bright,
-      #root .text-blue-400,
-      #root .text-blue-500,
-      #root .text-blue-600,
-      #root .text-blue-700,
-      #root .text-indigo-400,
-      #root .text-indigo-600,
-      #root .text-purple-400,
-      #root .text-purple-600 {
-        color: #FF4D54 !important;
-      }
-
-      /* Status Badges on Dark Cards */
-      #root .bg-amber-50,
-      #root .bg-amber-100 {
-        background-color: rgba(255, 52, 59, 0.14) !important;
-        border-color: rgba(255, 52, 59, 0.42) !important;
-      }
-      #root .text-amber-900,
-      #root .text-amber-950,
-      #root .text-amber-800,
-      #root .text-amber-700,
-      #root .text-amber-600,
-      #root .text-amber-400,
-      #root .text-amber-300 {
-        color: #FF8A8E !important;
-      }
-
-      #root .bg-emerald-50,
-      #root .bg-emerald-100 {
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        border-color: rgba(255, 255, 255, 0.24) !important;
-      }
-      #root .text-emerald-900,
-      #root .text-emerald-800,
-      #root .text-emerald-700,
-      #root .text-emerald-600,
-      #root .text-emerald-400 {
-        color: #FFFFFF !important;
-      }
-
-      #root .bg-red-50,
-      #root .bg-red-100,
-      #root .bg-rose-50,
-      #root .bg-rose-100 {
-        background-color: rgba(255, 52, 59, 0.16) !important;
-        border-color: rgba(255, 52, 59, 0.45) !important;
-      }
-      #root .text-red-500,
-      #root .text-red-600,
-      #root .text-red-700,
-      #root .text-red-800,
-      #root .text-rose-500,
-      #root .text-rose-600 {
-        color: #FF5C62 !important;
-      }
-
-      /* Borders */
-      #root .border-slate-100,
-      #root .border-slate-200,
-      #root .border-slate-300,
-      #root .border-slate-700,
-      #root .border-slate-800,
-      #root .border-gray-200,
-      #root .border-gray-300,
-      #root .border-navy\/10,
-      #root .border-navy\/15,
-      #root .border-navy\/20,
-      #root .border-navy\/25,
-      #root .border-navy\/30,
-      #root .border-navy\/40 {
-        border-color: rgba(255, 255, 255, 0.12) !important;
-      }
       #root .border-l-navy {
         border-left-color: #FF343B !important;
       }
+      #root .border-teal,
       #root .border-navy,
       #root .border-gold,
       #root .border-gold\/40,
@@ -962,18 +827,303 @@
         border-color: rgba(255, 52, 59, 0.55) !important;
       }
 
-      /* Form Controls inside App */
-      #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-      #root select,
-      #root textarea {
+      /* =========================================================
+         2. DARK MODE (html.dark): BLACK • RED • WHITE
+         ========================================================= */
+      html.dark body {
+        background-color: #09090B !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root > div,
+      html.dark #root main,
+      html.dark #root [class*="bg-[#0B0F19]"],
+      html.dark #root [class*="bg-[#F8FAFC]"],
+      html.dark #root .bg-slate-50,
+      html.dark #root .bg-slate-100,
+      html.dark #root .bg-gray-50,
+      html.dark #root .bg-gray-100,
+      html.dark #root .dark\:bg-slate-950 {
+        background-color: #09090B !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root header,
+      html.dark #root .bg-slate-900,
+      html.dark #root .bg-slate-950,
+      html.dark #root .dark\:bg-slate-900,
+      html.dark #root .bg-slate-900\/80,
+      html.dark #root .bg-slate-900\/90,
+      html.dark #root .bg-navy-light {
+        background-color: #0E0E12 !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+      }
+      html.dark #root .bg-white:not(input):not(select):not(textarea),
+      html.dark #root .bg-white\/95,
+      html.dark #root .bg-ice,
+      html.dark #root .bg-ice\/80,
+      html.dark #root .bg-slate-800,
+      html.dark #root .bg-slate-800\/80,
+      html.dark #root .dark\:bg-slate-800,
+      html.dark #root .bg-slate-200,
+      html.dark #root .bg-slate-200\/70 {
+        background-color: #141419 !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root .bg-navy {
+        background-color: #121217 !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root button.bg-navy,
+      html.dark #root div.bg-navy.rounded-2xl,
+      html.dark #root div.bg-navy.rounded-xl {
+        border-color: rgba(255, 52, 59, 0.65) !important;
+        box-shadow: 0 8px 28px rgba(255, 52, 59, 0.14) !important;
+      }
+      html.dark #root .text-navy,
+      html.dark #root .text-slate-900,
+      html.dark #root .text-slate-800,
+      html.dark #root .text-slate-700,
+      html.dark #root .text-gray-900,
+      html.dark #root .text-gray-800,
+      html.dark #root .text-gray-700,
+      html.dark #root .text-teal-light {
+        color: #FFFFFF !important;
+      }
+      html.dark #root .text-slate-600,
+      html.dark #root .text-slate-500,
+      html.dark #root .text-slate-400,
+      html.dark #root .text-slate-300,
+      html.dark #root .text-gray-500,
+      html.dark #root .text-gray-400,
+      html.dark #root .text-ice\/90 {
+        color: #B4B4BD !important;
+      }
+      html.dark #root .text-teal,
+      html.dark #root .text-teal-dark,
+      html.dark #root .text-gold,
+      html.dark #root .text-gold-bright,
+      html.dark #root .text-blue-400,
+      html.dark #root .text-blue-500,
+      html.dark #root .text-blue-600,
+      html.dark #root .text-blue-700,
+      html.dark #root .text-indigo-400,
+      html.dark #root .text-indigo-600,
+      html.dark #root .text-purple-400,
+      html.dark #root .text-purple-600,
+      html.dark #root .text-cyan-300,
+      html.dark #root .text-cyan-400,
+      html.dark #root .text-cyan-700 {
+        color: #FF4D54 !important;
+      }
+      html.dark #root .bg-amber-50,
+      html.dark #root .bg-amber-50\/80,
+      html.dark #root .bg-amber-50\/90,
+      html.dark #root .bg-amber-100,
+      html.dark #root .from-amber-50 {
+        background-color: #1B1214 !important;
+        background-image: none !important;
+        border-color: rgba(255, 52, 59, 0.42) !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root .text-amber-900,
+      html.dark #root .text-amber-950,
+      html.dark #root .text-amber-800,
+      html.dark #root .text-amber-700,
+      html.dark #root .text-amber-600,
+      html.dark #root .text-amber-400,
+      html.dark #root .text-amber-300 {
+        color: #FF8A8E !important;
+      }
+      html.dark #root .bg-emerald-50,
+      html.dark #root .bg-emerald-100,
+      html.dark #root .from-emerald-500\/10.via-teal-500\/10.to-blue-500\/10 {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-image: none !important;
+        border-color: rgba(255, 255, 255, 0.24) !important;
+      }
+      html.dark #root .text-emerald-900,
+      html.dark #root .text-emerald-800,
+      html.dark #root .text-emerald-700,
+      html.dark #root .text-emerald-600,
+      html.dark #root .text-emerald-400 {
+        color: #FFFFFF !important;
+      }
+      html.dark #root .bg-gold\/25,
+      html.dark #root .bg-gold\/40,
+      html.dark #root .bg-blue-500\/15,
+      html.dark #root .bg-indigo-500\/15,
+      html.dark #root .bg-purple-500\/15,
+      html.dark #root .bg-indigo-50\/50,
+      html.dark #root .bg-indigo-100,
+      html.dark #root .bg-purple-100,
+      html.dark #root .bg-blue-50,
+      html.dark #root .bg-blue-100,
+      html.dark #root .bg-red-50,
+      html.dark #root .bg-red-100,
+      html.dark #root .bg-rose-50,
+      html.dark #root .bg-rose-100 {
+        background-color: rgba(255, 52, 59, 0.16) !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 52, 59, 0.45) !important;
+      }
+      html.dark #root .border-slate-100,
+      html.dark #root .border-slate-200,
+      html.dark #root .border-slate-300,
+      html.dark #root .border-slate-700,
+      html.dark #root .border-slate-800,
+      html.dark #root .border-gray-200,
+      html.dark #root .border-gray-300,
+      html.dark #root .border-navy\/10,
+      html.dark #root .border-navy\/15,
+      html.dark #root .border-navy\/20,
+      html.dark #root .border-navy\/25,
+      html.dark #root .border-navy\/30,
+      html.dark #root .border-navy\/40 {
+        border-color: rgba(255, 255, 255, 0.12) !important;
+      }
+      html.dark #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      html.dark #root select,
+      html.dark #root textarea {
         background-color: #1A1A20 !important;
         color: #FFFFFF !important;
         border-color: rgba(255, 255, 255, 0.18) !important;
       }
-      #root input::placeholder,
-      #root textarea::placeholder {
+      html.dark #root input::placeholder,
+      html.dark #root textarea::placeholder {
         color: #71717A !important;
       }
+      html.dark #root select option {
+        background-color: #141418 !important;
+        color: #FFFFFF !important;
+      }
+      html.dark #root table thead th {
+        background-color: #18181F !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+      }
+      html.dark #root .hover\:bg-slate-100:hover,
+      html.dark #root .hover\:bg-slate-50:hover,
+      html.dark #root .hover\:bg-slate-200:hover,
+      html.dark #root .hover\:bg-slate-800\/60:hover {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+      }
+
+      /* =========================================================
+         3. LIGHT MODE (html:not(.dark)): WHITE • BLACK • RED
+         ========================================================= */
+      html:not(.dark) body {
+        background-color: #F4F4F6 !important;
+        color: #09090B !important;
+      }
+      html:not(.dark) #root > div,
+      html:not(.dark) #root main,
+      html:not(.dark) #root [class*="bg-[#F8FAFC]"],
+      html:not(.dark) #root .bg-slate-50,
+      html:not(.dark) #root .bg-gray-50 {
+        background-color: #F4F4F6 !important;
+        color: #09090B !important;
+      }
+      html:not(.dark) #root header {
+        background-color: #FFFFFF !important;
+        color: #09090B !important;
+        border-bottom-color: #E4E4E7 !important;
+      }
+      html:not(.dark) #root .bg-white,
+      html:not(.dark) #root .bg-white\/95 {
+        background-color: #FFFFFF !important;
+        color: #09090B !important;
+      }
+      html:not(.dark) #root .bg-ice,
+      html:not(.dark) #root .bg-ice\/80,
+      html:not(.dark) #root .bg-slate-100,
+      html:not(.dark) #root .bg-gray-100 {
+        background-color: #F4F4F6 !important;
+        color: #09090B !important;
+      }
+      html:not(.dark) #root .bg-slate-200,
+      html:not(.dark) #root .bg-slate-200\/70 {
+        background-color: #E4E4E7 !important;
+        color: #09090B !important;
+      }
+      html:not(.dark) #root .text-navy,
+      html:not(.dark) #root .text-slate-900,
+      html:not(.dark) #root .text-slate-800,
+      html:not(.dark) #root .text-slate-700,
+      html:not(.dark) #root .text-gray-900,
+      html:not(.dark) #root .text-gray-800,
+      html:not(.dark) #root .text-gray-700 {
+        color: #09090B !important;
+      }
+      html:not(.dark) #root .text-slate-600,
+      html:not(.dark) #root .text-slate-500,
+      html:not(.dark) #root .text-gray-500 {
+        color: #52525B !important;
+      }
+      html:not(.dark) #root .text-teal,
+      html:not(.dark) #root .text-teal-dark,
+      html:not(.dark) #root .text-gold,
+      html:not(.dark) #root .text-blue-600,
+      html:not(.dark) #root .text-blue-700,
+      html:not(.dark) #root .text-indigo-600,
+      html:not(.dark) #root .text-purple-600,
+      html:not(.dark) #root .text-cyan-700 {
+        color: #D9262D !important;
+      }
+      html:not(.dark) #root .bg-navy {
+        background-color: #0D0D11 !important;
+        color: #FFFFFF !important;
+      }
+      html:not(.dark) #root .bg-navy .text-white,
+      html:not(.dark) #root .bg-teal .text-white,
+      html:not(.dark) #root .bg-blue-600 .text-white,
+      html:not(.dark) #root button.bg-navy,
+      html:not(.dark) #root button.bg-teal {
+        color: #FFFFFF !important;
+      }
+      html:not(.dark) #root .bg-amber-50,
+      html:not(.dark) #root .bg-amber-50\/80,
+      html:not(.dark) #root .bg-amber-50\/90,
+      html:not(.dark) #root .bg-amber-100,
+      html:not(.dark) #root .from-amber-50 {
+        background-color: #FFF5F5 !important;
+        background-image: none !important;
+        border-color: rgba(255, 52, 59, 0.35) !important;
+        color: #18181B !important;
+      }
+      html:not(.dark) #root .text-amber-900,
+      html:not(.dark) #root .text-amber-950,
+      html:not(.dark) #root .text-amber-800 {
+        color: #991B1B !important;
+      }
+      html:not(.dark) #root .bg-gold\/25,
+      html:not(.dark) #root .bg-gold\/40,
+      html:not(.dark) #root .bg-blue-50,
+      html:not(.dark) #root .bg-blue-100,
+      html:not(.dark) #root .bg-indigo-50\/50,
+      html:not(.dark) #root .bg-indigo-100,
+      html:not(.dark) #root .bg-purple-100,
+      html:not(.dark) #root .bg-red-50,
+      html:not(.dark) #root .bg-red-100 {
+        background-color: rgba(255, 52, 59, 0.1) !important;
+        color: #991B1B !important;
+        border-color: rgba(255, 52, 59, 0.3) !important;
+      }
+      html:not(.dark) #root .border-slate-100,
+      html:not(.dark) #root .border-slate-200,
+      html:not(.dark) #root .border-slate-300,
+      html:not(.dark) #root .border-gray-200,
+      html:not(.dark) #root .border-gray-300 {
+        border-color: #E4E4E7 !important;
+      }
+      html:not(.dark) #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      html:not(.dark) #root select,
+      html:not(.dark) #root textarea {
+        background-color: #FFFFFF !important;
+        color: #09090B !important;
+        border-color: #D4D4D8 !important;
+      }
+
+      /* Focus, Tables & Scrollbar */
       #root input:focus,
       #root select:focus,
       #root textarea:focus {
@@ -981,28 +1131,9 @@
         box-shadow: 0 0 0 2px rgba(255, 52, 59, 0.25) !important;
         outline: none !important;
       }
-      #root select option {
-        background-color: #141418 !important;
-        color: #FFFFFF !important;
-      }
-
-      /* Tables & Hover States */
-      #root table thead th {
-        background-color: #18181F !important;
-        color: #FFFFFF !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-      }
       #root table tbody tr:hover {
         background-color: rgba(255, 52, 59, 0.06) !important;
       }
-      #root .hover\:bg-slate-100:hover,
-      #root .hover\:bg-slate-50:hover,
-      #root .hover\:bg-slate-200:hover,
-      #root .hover\:bg-slate-800\/60:hover {
-        background-color: rgba(255, 255, 255, 0.08) !important;
-      }
-
-      /* Custom Scrollbar */
       ::-webkit-scrollbar {
         width: 7px;
         height: 7px;
