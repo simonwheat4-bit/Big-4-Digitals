@@ -22,16 +22,44 @@
     <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Big4Digital Software Portal — Clinic &amp; Hospital Management System</title>
     <script>
-      // Sector pre-selection from URL query parameters (?sector=RESTAURANT|CLINIC_HMS|PHARMACY|RETAIL_MART)
+      // Sector pre-selection & one-time fresh reset for clean Black/Red/White rollout
       try {
-        const _p = new URLSearchParams(window.location.search);
-        const _s = _p.get('sector') || _p.get('vertical') || _p.get('plan');
-        // Exclusively lock default and active sector to CLINIC_HMS
         localStorage.setItem('digitalsnova_active_sector', 'CLINIC_HMS');
+        if (!localStorage.getItem('b4d_fresh_reset_20261201')) {
+          [
+            'digitalsnova_registered_tenants',
+            'digitalsnova_logged_in_tenants',
+            'digitalsnova_superadmin_notifications',
+            'digitalsnova_deleted_tenant_ids',
+            'digitalsnova_custom_inventory',
+            'digitalsnova_custom_staff',
+            'digitalsnova_offline_inventory',
+            'digitalsnova_offline_sales',
+            'digitalsnova_offline_sync_queue',
+            'digitalsnova_license_keys',
+            'digitalsnova_deleted_license_keys',
+            'digitalsnova_password_resets',
+            'digitalsnova_cron_logs',
+            'digitalsnova_tenant_id',
+            'digitalsnova_subdomain',
+            'digitalsnova_notifications_cleared_at'
+          ].forEach(function(k) { localStorage.removeItem(k); });
+          try {
+            var _au = JSON.parse(localStorage.getItem('digitalsnova_auth_user') || 'null');
+            if (_au && String(_au.role || '').toUpperCase() !== 'SUPER_ADMIN') {
+              localStorage.removeItem('digitalsnova_auth_user');
+              localStorage.removeItem('digitalsnova_owner_access');
+            }
+          } catch (e2) {
+            localStorage.removeItem('digitalsnova_auth_user');
+          }
+          localStorage.setItem('digitalsnova_theme_pref', 'dark');
+          localStorage.setItem('b4d_fresh_reset_20261201', '1');
+        }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261127v28"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261127v28">
+    <script type="module" crossorigin src="./assets/index-DNv15Live.js?v=20261201b4d1"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Db2yxC1M.css?v=20261201b4d1">
     <link rel="stylesheet" href="/css/style.css?v=2.1">
     <link rel="stylesheet" href="/css/responsive.css">
 
@@ -61,7 +89,7 @@
         overflow-x: hidden !important;
       }
 
-      /* Background cinematic vignette and ambient red lighting (non-repeating) */
+      /* Background cinematic vignette only behind auth screen (never over dashboard) */
       body::before {
         content: "";
         position: fixed;
@@ -71,7 +99,29 @@
           radial-gradient(circle at 82% 38%, rgba(255, 52, 59, 0.3) 0%, transparent 55%),
           radial-gradient(circle at 14% 50%, rgba(255, 52, 59, 0.18) 0%, transparent 45%);
         pointer-events: none;
-        z-index: 1;
+        z-index: 0;
+      }
+
+      /* Ensure React portal sits cleanly above background and remove photo/shade once logged in */
+      #root {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+      }
+      body:not(:has(.b4d-auth-overlay)) {
+        background-image: none !important;
+        background-color: #09090B !important;
+      }
+      body:not(:has(.b4d-auth-overlay))::before {
+        display: none !important;
+      }
+      body:not(:has(.b4d-auth-overlay)) #root {
+        padding-top: 77px;
+      }
+      @media (max-width: 1150px) {
+        body:not(:has(.b4d-auth-overlay)) #root {
+          padding-top: 73px;
+        }
       }
 
       /* Fixed Top Navigation Bar */
@@ -178,11 +228,9 @@
         }
       }
 
-      /* Modal Overlay & Placement */
+      /* Auth Modal Overlay & Placement */
       .b4d-auth-overlay,
-      div[class*="b4d-auth-overlay"],
-      .fixed.inset-0.z-40,
-      .fixed.inset-0.z-50 {
+      div[class*="b4d-auth-overlay"] {
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -199,6 +247,14 @@
         overflow-y: auto !important;
         overflow-x: hidden !important;
         z-index: 10 !important;
+      }
+      /* App Dialog Modals (keep crisp dark backdrop above portal) */
+      #root .fixed.inset-0.z-40:not(.b4d-auth-overlay),
+      #root .fixed.inset-0.z-50:not(.b4d-auth-overlay) {
+        background: rgba(0, 0, 0, 0.78) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
+        z-index: 100000 !important;
       }
 
       /* Base Glass Card */
@@ -653,6 +709,291 @@
       /* Hide outdated announcement */
       #dn-portal-announcement {
         display: none !important;
+      }
+    </style>
+
+    <style id="b4d-software-theme">
+      /* =========================================================
+         BIG4DIGITAL COMPLETE SOFTWARE THEME: BLACK • RED • WHITE
+         Matches https://big4digital.com/ Website Brand Identity
+         ========================================================= */
+      html.dark body,
+      body:not(:has(.b4d-auth-overlay)) {
+        background-color: #09090B !important;
+        color: #FFFFFF !important;
+      }
+
+      /* Main App Shell & Canvas */
+      #root > div,
+      #root main,
+      #root [class*="bg-[#0B0F19]"],
+      #root [class*="bg-[#F8FAFC]"],
+      #root .bg-slate-50,
+      #root .bg-slate-100,
+      #root .bg-gray-50,
+      #root .bg-gray-100,
+      #root .dark\:bg-slate-950 {
+        background-color: #09090B !important;
+        color: #FFFFFF !important;
+      }
+
+      /* Sidebar & Dark Structural Containers */
+      #root aside,
+      #root .bg-slate-900,
+      #root .bg-slate-950,
+      #root .dark\:bg-slate-900,
+      #root .bg-navy-light {
+        background-color: #0E0E12 !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+      }
+
+      #root aside {
+        border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+      }
+
+      /* Cards, Panels & Elevated Surfaces */
+      #root .bg-white:not(input):not(select):not(textarea),
+      #root .bg-slate-800,
+      #root .dark\:bg-slate-800,
+      #root .bg-slate-200 {
+        background-color: #141419 !important;
+        color: #FFFFFF !important;
+      }
+
+      /* Selected / Highlighted Dark Cards (previously bg-navy) */
+      #root .bg-navy {
+        background-color: #121217 !important;
+        color: #FFFFFF !important;
+      }
+      #root button.bg-navy,
+      #root div.bg-navy.rounded-2xl,
+      #root div.bg-navy.rounded-xl {
+        border-color: rgba(255, 52, 59, 0.65) !important;
+        box-shadow: 0 8px 28px rgba(255, 52, 59, 0.14) !important;
+      }
+
+      /* Primary Brand Accent: Blue/Indigo/Purple/Gold -> Big4Digital Red (#FF343B) */
+      #root .bg-blue-600,
+      #root .bg-blue-500,
+      #root .bg-indigo-600,
+      #root .bg-indigo-500,
+      #root .bg-purple-600,
+      #root .bg-purple-500,
+      #root .bg-gold {
+        background-color: #FF343B !important;
+        color: #FFFFFF !important;
+        border-color: #FF343B !important;
+      }
+      #root .bg-blue-600:hover,
+      #root .hover\:bg-blue-700:hover,
+      #root .hover\:bg-blue-600:hover,
+      #root .hover\:bg-indigo-700:hover,
+      #root .hover\:bg-purple-700:hover,
+      #root .bg-gold:hover {
+        background-color: #E0282F !important;
+        color: #FFFFFF !important;
+      }
+
+      #root .bg-gold\/25,
+      #root .bg-gold\/40,
+      #root .bg-blue-500\/15,
+      #root .bg-indigo-500\/15,
+      #root .bg-purple-500\/15,
+      #root .bg-indigo-50\/50,
+      #root .bg-indigo-100,
+      #root .bg-purple-100,
+      #root .bg-blue-50,
+      #root .bg-blue-100 {
+        background-color: rgba(255, 52, 59, 0.15) !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 52, 59, 0.4) !important;
+      }
+
+      /* Text Colors: Crisp White & High-Contrast Muted Gray */
+      #root .text-navy,
+      #root .text-slate-900,
+      #root .text-slate-800,
+      #root .text-slate-700,
+      #root .text-gray-900,
+      #root .text-gray-800,
+      #root .text-gray-700 {
+        color: #FFFFFF !important;
+      }
+      #root .text-slate-600,
+      #root .text-slate-500,
+      #root .text-slate-400,
+      #root .text-slate-300,
+      #root .text-gray-500,
+      #root .text-gray-400,
+      #root .text-ice\/90 {
+        color: #B4B4BD !important;
+      }
+
+      /* Brand Accent Text */
+      #root .text-gold,
+      #root .text-gold-bright,
+      #root .text-blue-400,
+      #root .text-blue-500,
+      #root .text-blue-600,
+      #root .text-blue-700,
+      #root .text-indigo-400,
+      #root .text-indigo-600,
+      #root .text-purple-400,
+      #root .text-purple-600 {
+        color: #FF4D54 !important;
+      }
+
+      /* Status Badges on Dark Cards */
+      #root .bg-amber-50,
+      #root .bg-amber-100 {
+        background-color: rgba(255, 52, 59, 0.14) !important;
+        border-color: rgba(255, 52, 59, 0.42) !important;
+      }
+      #root .text-amber-900,
+      #root .text-amber-950,
+      #root .text-amber-800,
+      #root .text-amber-700,
+      #root .text-amber-600,
+      #root .text-amber-400,
+      #root .text-amber-300 {
+        color: #FF8A8E !important;
+      }
+
+      #root .bg-emerald-50,
+      #root .bg-emerald-100 {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.24) !important;
+      }
+      #root .text-emerald-900,
+      #root .text-emerald-800,
+      #root .text-emerald-700,
+      #root .text-emerald-600,
+      #root .text-emerald-400 {
+        color: #FFFFFF !important;
+      }
+
+      #root .bg-red-50,
+      #root .bg-red-100,
+      #root .bg-rose-50,
+      #root .bg-rose-100 {
+        background-color: rgba(255, 52, 59, 0.16) !important;
+        border-color: rgba(255, 52, 59, 0.45) !important;
+      }
+      #root .text-red-500,
+      #root .text-red-600,
+      #root .text-red-700,
+      #root .text-red-800,
+      #root .text-rose-500,
+      #root .text-rose-600 {
+        color: #FF5C62 !important;
+      }
+
+      /* Borders */
+      #root .border-slate-100,
+      #root .border-slate-200,
+      #root .border-slate-300,
+      #root .border-slate-700,
+      #root .border-slate-800,
+      #root .border-gray-200,
+      #root .border-gray-300,
+      #root .border-navy\/10,
+      #root .border-navy\/15,
+      #root .border-navy\/20,
+      #root .border-navy\/25,
+      #root .border-navy\/30,
+      #root .border-navy\/40 {
+        border-color: rgba(255, 255, 255, 0.12) !important;
+      }
+      #root .border-l-navy {
+        border-left-color: #FF343B !important;
+      }
+      #root .border-navy,
+      #root .border-gold,
+      #root .border-gold\/40,
+      #root .border-blue-500,
+      #root .border-indigo-300,
+      #root .border-indigo-400,
+      #root .border-indigo-600,
+      #root .border-purple-200,
+      #root .border-purple-300,
+      #root .border-purple-400,
+      #root .border-purple-500,
+      #root .border-purple-600,
+      #root .border-purple-900 {
+        border-color: rgba(255, 52, 59, 0.55) !important;
+      }
+
+      /* Form Controls inside App */
+      #root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      #root select,
+      #root textarea {
+        background-color: #1A1A20 !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+      }
+      #root input::placeholder,
+      #root textarea::placeholder {
+        color: #71717A !important;
+      }
+      #root input:focus,
+      #root select:focus,
+      #root textarea:focus {
+        border-color: #FF343B !important;
+        box-shadow: 0 0 0 2px rgba(255, 52, 59, 0.25) !important;
+        outline: none !important;
+      }
+      #root select option {
+        background-color: #141418 !important;
+        color: #FFFFFF !important;
+      }
+
+      /* Tables & Hover States */
+      #root table thead th {
+        background-color: #18181F !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+      }
+      #root table tbody tr:hover {
+        background-color: rgba(255, 52, 59, 0.06) !important;
+      }
+      #root .hover\:bg-slate-100:hover,
+      #root .hover\:bg-slate-50:hover,
+      #root .hover\:bg-slate-200:hover,
+      #root .hover\:bg-slate-800\/60:hover {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #09090B;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 52, 59, 0.45);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #FF343B;
+      }
+
+      /* Keep Printable Receipts Crisp Black-on-White */
+      @media print {
+        body, #root, #root * {
+          background: #FFFFFF !important;
+          color: #000000 !important;
+          border-color: #D4D4D8 !important;
+          box-shadow: none !important;
+        }
+        .b4d-portal-header {
+          display: none !important;
+        }
+        #root {
+          padding-top: 0 !important;
+        }
       }
     </style>
   </head>

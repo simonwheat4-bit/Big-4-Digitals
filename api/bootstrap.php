@@ -93,6 +93,7 @@ function dnResolveDataDir() {
         if (is_dir($target) && is_writable($target)) {
             $resolved = realpath($target) ?: $target;
             dnEnsureInitialData($resolved);
+            dnApplyFreshResetIfNeeded($resolved);
             dnSyncShippedRemoteConfig($resolved);
             return $resolved;
         }
@@ -110,6 +111,7 @@ function dnResolveDataDir() {
             if (is_dir($outsideDir) && is_writable($outsideDir)) {
                 $resolved = realpath($outsideDir) ?: $outsideDir;
                 dnEnsureInitialData($resolved);
+                dnApplyFreshResetIfNeeded($resolved);
                 dnSyncShippedRemoteConfig($resolved);
                 return $resolved;
             }
@@ -125,8 +127,43 @@ function dnResolveDataDir() {
     }
     $resolved = realpath($fallback) ?: $fallback;
     dnEnsureInitialData($resolved);
+    dnApplyFreshResetIfNeeded($resolved);
     dnSyncShippedRemoteConfig($resolved);
     return $resolved;
+}
+
+function dnApplyFreshResetIfNeeded($dataDir) {
+    $resetFlag = $dataDir . '/.fresh_reset_20261201.flag';
+    if (file_exists($resetFlag)) {
+        return;
+    }
+    $clearFiles = [
+        'tenants.json',
+        'notifications.json',
+        'staff.json',
+        'deleted_staff.json',
+        'deleted_tenants.json',
+        'payments.json',
+        'license_keys.json',
+        'deleted_license_keys.json',
+        'password_resets.json',
+        'cron_logs.json',
+        'otp_tokens.json',
+        'leads.json'
+    ];
+    foreach ($clearFiles as $fname) {
+        dnWriteJsonFile($dataDir . '/' . $fname, []);
+    }
+    $wsDir = $dataDir . '/workspaces';
+    if (is_dir($wsDir)) {
+        $wsFiles = @glob($wsDir . '/*.json');
+        if (is_array($wsFiles)) {
+            foreach ($wsFiles as $wf) {
+                @unlink($wf);
+            }
+        }
+    }
+    @file_put_contents($resetFlag, date('c'));
 }
 
 function dnEnsureInitialData($dataDir) {
