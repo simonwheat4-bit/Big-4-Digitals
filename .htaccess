@@ -39,6 +39,9 @@ RewriteRule ^portal(/.*)?$ /software/portal/$1 [R=301,L,QSA]
 # 1.8 SOFTWARE PORTAL & ENTERPRISE ERP ROUTES
 # ----------------------------------------------------------
 # Dedicated Super Admin SaaS Control Panel Routes
+RewriteRule ^super-admin/?$ /software/portal/super-admin [R=302,L,QSA]
+RewriteRule ^software/super-admin/?$ /software/portal/super-admin [R=302,L,QSA]
+RewriteRule ^software/admin/?$ /software/portal/super-admin [R=302,L,QSA]
 RewriteRule ^software/portal/admin/?$ software/portal/index.html?view=super-admin [L,QSA]
 RewriteRule ^software/portal/super-admin/?$ software/portal/index.html?view=super-admin [L,QSA]
 
