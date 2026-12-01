@@ -38,7 +38,7 @@ function syncToSecondaryDataDirs($filename, $data) {
     dnSyncToSecondaryDataDirs($filename, $data, $dataDir);
 }
 
-function sendDigitalsNovaEmail($toEmail, $subject, $htmlContent, $senderName = 'DigitalsNova Team') {
+function sendDigitalsNovaEmail($toEmail, $subject, $htmlContent, $senderName = 'Big 4 Digitals Team') {
     return dnSendGmailSmtp($toEmail, $subject, $htmlContent, $senderName);
 }
 
@@ -301,9 +301,9 @@ if ($action === 'save_payment_settings') {
 // ==============================================================================
 if ($action === 'test_email' || $action === 'send_test_email') {
     $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'digitalsnovaofficial@gmail.com');
-    $testSubject = 'Welcome to DigitalsNova - Your Cloud POS Portal is Ready! [SMTP TEST]';
+    $testSubject = 'Welcome to Big 4 Digitals - Your Clinic HMS Portal is Ready! [SMTP TEST]';
     $testBody = '<div style="font-family: Arial, sans-serif; background: #030712; color: #fff; padding: 20px; border-radius: 12px; border: 1px solid #00e5ff;">'
-        . '<h2 style="color: #00e5ff;">DigitalsNova Gmail SMTP Test Successful</h2>'
+        . '<h2 style="color: #00e5ff;">Big 4 Digitals Gmail SMTP Test Successful</h2>'
         . '<p>Gmail SMTP (smtp.gmail.com:465 SSL) is actively working and connected!</p>'
         . '<p>Recipient: ' . htmlspecialchars($testTo) . '<br>Server time: ' . date('c') . '</p>'
         . '</div>';
@@ -318,7 +318,7 @@ if ($action === 'test_email' || $action === 'send_test_email') {
 }
 
 if ($action === 'newsletter' || $action === 'send_broadcast') {
-    $subject = !empty($body['subject']) ? $body['subject'] : 'Important Update from DigitalsNova';
+    $subject = !empty($body['subject']) ? $body['subject'] : 'Important Update from Big 4 Digitals';
     $messageText = !empty($body['message']) ? $body['message'] : '';
 
     if (empty($messageText)) {
@@ -335,10 +335,10 @@ if ($action === 'newsletter' || $action === 'send_broadcast') {
         if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $broadcastHtml = '<!DOCTYPE html><html><body style="font-family: Arial, sans-serif; background-color: #030712; color: #f8fafc; padding: 20px;">'
                 . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #1e293b; border-radius: 12px; padding: 24px;">'
-                . '<h2 style="color: #00e5ff; margin-top: 0;">DigitalsNova Official Announcement</h2>'
+                . '<h2 style="color: #00e5ff; margin-top: 0;">Big 4 Digitals Official Announcement</h2>'
                 . '<p style="color: #e2e8f0; font-size: 14px; line-height: 1.6;">' . nl2br(htmlspecialchars($messageText)) . '</p>'
                 . '<div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8;">'
-                . 'Sent by DigitalsNova Official (<a href="mailto:digitalsnovaofficial@gmail.com" style="color: #00e5ff;">digitalsnovaofficial@gmail.com</a>)'
+                . 'Sent by Big 4 Digitals Official (<a href="mailto:digitalsnovaofficial@gmail.com" style="color: #00e5ff;">digitalsnovaofficial@gmail.com</a>)'
                 . '</div></div></body></html>';
             dnSendGmailSmtp($email, $subject, $broadcastHtml);
             $sentCount++;
@@ -528,8 +528,8 @@ if ($action === 'register_tenant' || $action === 'register') {
         'name' => $storeName,
         'businessName' => $storeName,
         'subdomain' => $subdomain,
-        'domain' => 'digitalsnova.com/portal/?store=' . $subdomain,
-        'portalUrl' => 'https://digitalsnova.com/portal/?store=' . $subdomain,
+        'domain' => 'big4digital.com/software/portal/?store=' . $subdomain,
+        'portalUrl' => 'https://big4digital.com/software/portal/?store=' . $subdomain,
         'ownerName' => $ownerName,
         'phone' => $ownerPhone,
         'whatsappNumber' => !empty($tenant['whatsappNumber']) ? trim((string)$tenant['whatsappNumber']) : $ownerPhone,
@@ -664,7 +664,7 @@ if ($action === 'register_tenant' || $action === 'register') {
         'monthlyFee' => $monthlyFee,
         'adminUsername' => $adminUser,
         'adminPassword' => $adminPass,
-        'portalUrl' => 'https://digitalsnova.com/portal/?store=' . $subdomain,
+        'portalUrl' => 'https://big4digital.com/software/portal/?store=' . $subdomain,
         'message' => "Store '{$storeName}' registered on {$planName}! Owner: {$ownerName} ({$ownerPhone}).",
         'unread' => true
     ];
@@ -676,12 +676,12 @@ if ($action === 'register_tenant' || $action === 'register') {
     syncToSecondaryDataDirs('notifications.json', $notifications);
 
     if ($ownerEmail !== '' && filter_var($ownerEmail, FILTER_VALIDATE_EMAIL)) {
-        $clientSubject = 'Welcome to DigitalsNova - Your Cloud POS Portal is Ready!';
+        $clientSubject = 'Welcome to Big 4 Digitals - Your Clinic HMS Portal is Ready!';
         $clientHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
             . '<body style="font-family: Arial, sans-serif; background-color: #030712; color: #f8fafc; padding: 24px; margin: 0;">'
             . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">'
             . '<div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 28px 24px; text-align: center; border-bottom: 2px solid #00e5ff;">'
-            . '<h1 style="color: #00e5ff; font-size: 24px; margin: 0 0 6px 0; font-weight: 900;">DigitalsNova Cloud POS</h1>'
+            . '<h1 style="color: #00e5ff; font-size: 24px; margin: 0 0 6px 0; font-weight: 900;">Big 4 Digitals Clinic HMS</h1>'
             . '<p style="color: #94a3b8; font-size: 13px; margin: 0;">High-Performance Multi-Tenant Retail & Clinical SaaS</p></div>'
             . '<div style="padding: 28px 24px;">'
             . '<h2 style="color: #ffffff; font-size: 18px; margin-top: 0;">Assalam-o-Alaikum, ' . htmlspecialchars($ownerName) . '!</h2>'
@@ -690,7 +690,7 @@ if ($action === 'register_tenant' || $action === 'register') {
             . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Store:</strong> ' . htmlspecialchars($storeName) . '</p>'
             . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Login Username:</strong> <code>' . htmlspecialchars($adminUser) . '</code></p>'
             . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Password:</strong> <code>' . htmlspecialchars($adminPass) . '</code></p></div>'
-            . '<div style="text-align: center; margin: 30px 0;"><a href="https://digitalsnova.com/portal/?store=' . urlencode($subdomain) . '" style="background: linear-gradient(135deg, #00e5ff, #0077b6); color: #020617; font-weight: 900; font-size: 15px; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block;">Launch Cloud POS Portal &rarr;</a></div>'
+            . '<div style="text-align: center; margin: 30px 0;"><a href="https://big4digital.com/software/portal/?store=' . urlencode($subdomain) . '" style="background: linear-gradient(135deg, #00e5ff, #0077b6); color: #020617; font-weight: 900; font-size: 15px; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block;">Launch Cloud POS Portal &rarr;</a></div>'
             . '</div></div></body></html>';
         dnSendGmailSmtp($ownerEmail, $clientSubject, $clientHtml);
     }
@@ -977,7 +977,7 @@ if ($action === 'login') {
             http_response_code(403);
             echo json_encode([
                 'success' => false,
-                'error' => 'This store account has been suspended by the platform administrator. Please contact DigitalsNova support.'
+                'error' => 'This store account has been suspended by the platform administrator. Please contact Big 4 Digitals support.'
             ]);
             exit();
         }
@@ -1258,11 +1258,11 @@ if ($action === 'send_recovery_otp') {
 
     $mailHtml = '<div style="font-family: Arial, sans-serif; background: #030712; color: #f8fafc; padding: 24px;">'
         . '<div style="max-width: 520px; margin: 0 auto; background: #0b132b; border: 1px solid #00e5ff; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #00e5ff; margin-top: 0;">DigitalsNova Password Reset Code</h2>'
+        . '<h2 style="color: #00e5ff; margin-top: 0;">Big 4 Digitals Password Reset Code</h2>'
         . '<p>Use this 6-digit verification code to reset the password for <strong>' . htmlspecialchars($targetName) . '</strong>:</p>'
         . '<div style="background: #020617; border: 2px solid #f59e0b; border-radius: 10px; padding: 16px; text-align: center; font-family: monospace; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #f59e0b;">' . $otp . '</div>'
         . '<p style="font-size: 12px; color: #94a3b8; margin-top: 16px;">This code expires in 10 minutes. Do not share this code with anyone.</p></div></div>';
-    dnSendGmailSmtp($targetEmail, 'DigitalsNova Password Recovery Code: ' . $otp, $mailHtml);
+    dnSendGmailSmtp($targetEmail, 'Big 4 Digitals Password Recovery Code: ' . $otp, $mailHtml);
 
     $parts = explode('@', $targetEmail);
     $uPart = $parts[0] ?? 'user';
@@ -2141,7 +2141,7 @@ if ($action === 'activate_license_key') {
     }
     if ($matchedKeyIdx === -1) {
         http_response_code(404);
-        echo json_encode(['success' => false, 'error' => 'Invalid License Key. Please contact DigitalsNova HQ.']);
+        echo json_encode(['success' => false, 'error' => 'Invalid License Key. Please contact Big 4 Digitals HQ.']);
         exit();
     }
     $kStatus = strtoupper((string)($keys[$matchedKeyIdx]['status'] ?? 'READY'));
@@ -4375,7 +4375,7 @@ function dnDeduplicateTreatmentsArray($treatments) {
 // Default status ping
 echo json_encode([
     'status' => 'online',
-    'service' => 'DigitalsNova Cloud Sync Engine',
+    'service' => 'Big 4 Digitals Cloud Sync Engine',
     'version' => '20261111v21',
     'time' => date('c')
 ]);

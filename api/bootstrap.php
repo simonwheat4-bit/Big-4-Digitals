@@ -134,37 +134,68 @@ function dnResolveDataDir() {
 
 function dnApplyFreshResetIfNeeded($dataDir) {
     $resetFlag = $dataDir . '/.fresh_reset_20261201_v2.flag';
-    if (file_exists($resetFlag)) {
-        return;
-    }
-    $clearFiles = [
-        'tenants.json',
-        'notifications.json',
-        'staff.json',
-        'deleted_staff.json',
-        'deleted_tenants.json',
-        'payments.json',
-        'license_keys.json',
-        'deleted_license_keys.json',
-        'password_resets.json',
-        'cron_logs.json',
-        'otp_tokens.json',
-        'leads.json'
-    ];
-    foreach ($clearFiles as $fname) {
-        dnWriteJsonFile($dataDir . '/' . $fname, []);
-    }
-    $wsDir = $dataDir . '/workspaces';
-    if (is_dir($wsDir)) {
-        $wsFiles = @glob($wsDir . '/*.json');
-        if (is_array($wsFiles)) {
-            foreach ($wsFiles as $wf) {
-                @unlink($wf);
+    if (!file_exists($resetFlag)) {
+        $clearFiles = [
+            'tenants.json',
+            'notifications.json',
+            'staff.json',
+            'deleted_staff.json',
+            'deleted_tenants.json',
+            'payments.json',
+            'license_keys.json',
+            'deleted_license_keys.json',
+            'password_resets.json',
+            'cron_logs.json',
+            'otp_tokens.json',
+            'leads.json'
+        ];
+        foreach ($clearFiles as $fname) {
+            dnWriteJsonFile($dataDir . '/' . $fname, []);
+        }
+        $wsDir = $dataDir . '/workspaces';
+        if (is_dir($wsDir)) {
+            $wsFiles = @glob($wsDir . '/*.json');
+            if (is_array($wsFiles)) {
+                foreach ($wsFiles as $wf) {
+                    @unlink($wf);
+                }
             }
         }
+        @file_put_contents($dataDir . '/.notifs_seeded.flag', date('c'));
+        @file_put_contents($resetFlag, date('c'));
     }
-    @file_put_contents($dataDir . '/.notifs_seeded.flag', date('c'));
-    @file_put_contents($resetFlag, date('c'));
+
+    $brandFlag = $dataDir . '/.rebrand_b4d_20261201.flag';
+    if (!file_exists($brandFlag)) {
+        $pbPath = $dataDir . '/platform_brand.json';
+        if (file_exists($pbPath)) {
+            $pb = dnReadJsonFile($pbPath, []);
+            if (is_array($pb)) {
+                $pbName = (string)($pb['name'] ?? '');
+                if ($pbName === '' || stripos($pbName, 'Digital Snove') !== false || stripos($pbName, 'DigitalsNova') !== false) {
+                    $pb['name'] = 'Big 4 Digitals';
+                }
+                if (empty($pb['address']) || stripos((string)$pb['address'], 'Digital Snove') !== false || stripos((string)$pb['address'], 'DigitalsNova') !== false) {
+                    $pb['address'] = 'Big 4 Digitals Headquarters';
+                }
+                if (empty($pb['tagline']) || stripos((string)$pb['tagline'], 'POS') !== false) {
+                    $pb['tagline'] = 'Clinic & Hospital Management System (HMS)';
+                }
+                dnWriteJsonFile($pbPath, $pb);
+            }
+        } else {
+            dnWriteJsonFile($pbPath, dnGetDefaultPlatformBrand());
+        }
+        $pgPath = $dataDir . '/payment_gateway_settings.json';
+        if (file_exists($pgPath)) {
+            $pgRaw = @file_get_contents($pgPath);
+            if (is_string($pgRaw) && (stripos($pgRaw, 'DigitalsNova') !== false || stripos($pgRaw, 'Digital Snove') !== false)) {
+                $pgUpdated = str_ireplace(['DigitalsNova / Ubaid Ur Rehman', 'Digital Snove', 'DigitalsNova', 'digitalsnova'], ['Big 4 Digitals / Ubaid Ur Rehman', 'Big 4 Digitals', 'Big4Digitals', 'big4digitals'], $pgRaw);
+                @file_put_contents($pgPath, $pgUpdated, LOCK_EX);
+            }
+        }
+        @file_put_contents($brandFlag, date('c'));
+    }
 }
 
 function dnEnsureInitialData($dataDir) {
@@ -328,7 +359,7 @@ function dnNormalizeSectorCode($raw) {
     if (strpos($s, 'PHARM') !== false || strpos($s, 'MED') !== false) return 'PHARMACY';
     if (strpos($s, 'CLIN') !== false || strpos($s, 'HOSP') !== false || strpos($s, 'DENT') !== false) return 'CLINIC_HMS';
     if (strpos($s, 'RETAIL') !== false || strpos($s, 'MART') !== false || strpos($s, 'STORE') !== false) return 'RETAIL_MART';
-    return 'RETAIL_MART';
+    return 'CLINIC_HMS';
 }
 
 function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
@@ -355,10 +386,10 @@ function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
 
 function dnGetDefaultPlatformBrand() {
     return [
-        'name' => 'Digital Snove Portal',
+        'name' => 'Big 4 Digitals',
         'logoUrl' => '',
-        'tagline' => 'Enterprise Multi-Tenant Cloud POS & SaaS Platform',
-        'address' => 'Digital Snove SaaS Headquarters',
+        'tagline' => 'Clinic & Hospital Management System (HMS)',
+        'address' => 'Big 4 Digitals Headquarters',
         'phone' => '03131094557',
         'updatedAt' => ''
     ];
@@ -383,13 +414,13 @@ function dnGetDefaultPaymentGatewaySettings() {
         'cardGateway' => [
             'provider' => 'STRIPE',
             'mode' => 'TEST',
-            'publishableKey' => 'pk_test_51O9Xv7DigitalsNovaLiveKeyDemo001',
-            'secretKey' => 'sk_test_51O9Xv7DigitalsNovaSecretDemo001',
-            'webhookSecret' => 'whsec_digitalsnova_demo_secret_2026'
+            'publishableKey' => 'pk_test_51O9Xv7Big4DigitalsLiveKeyDemo001',
+            'secretKey' => 'sk_test_51O9Xv7Big4DigitalsSecretDemo001',
+            'webhookSecret' => 'whsec_big4digitals_demo_secret_2026'
         ],
         'localAccounts' => [
             'bankName' => 'Meezan Bank Ltd',
-            'accountTitle' => 'DigitalsNova / Ubaid Ur Rehman',
+            'accountTitle' => 'Big 4 Digitals / Ubaid Ur Rehman',
             'accountNumber' => '01080105286455',
             'iban' => 'PK62MEZN0001080105286455',
             'jazzCash' => '0313-1094557',
@@ -401,7 +432,7 @@ function dnGetDefaultPaymentGatewaySettings() {
                 [
                     'id' => 'pm_meezan',
                     'name' => 'Meezan Bank Ltd',
-                    'title' => 'DigitalsNova / Ubaid Ur Rehman',
+                    'title' => 'Big 4 Digitals / Ubaid Ur Rehman',
                     'number' => '01080105286455',
                     'iban' => 'PK62MEZN0001080105286455',
                     'note' => '24/7 Instant Online Transfer (IBFT)'
@@ -636,7 +667,7 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
         $t['status'] = 'BLOCKED';
         $graceRem = 0;
         $daysRem = 0;
-        $bannerMsg = 'Access manually suspended by DigitalsNova Super Admin.';
+        $bannerMsg = 'Access manually suspended by Big 4 Digitals Super Admin.';
     } elseif ($isTrial) {
         // TRIAL LOGIC: ZERO GRACE PERIOD! If time() >= expTs or cycleDay > totalDays, LOCK IMMEDIATELY!
         if ($now >= $expTs || $cycleDay > $totalDays) {
