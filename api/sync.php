@@ -306,29 +306,81 @@ if ($action === 'save_payment_settings') {
 }
 
 // ==============================================================================
-// 2. TEST EMAIL & BROADCAST
+// 2. EMAIL SETTINGS, DIAGNOSTICS, TEST EMAIL & BROADCAST
 // ==============================================================================
+function dnBuildCleanTransactionalEmail($heading, $subtitle, $contentHtml, $reasonText = 'Sent automatically by Big 4 Digitals Cloud Platform (big4digital.com).') {
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>'
+        . '<body style="margin:0;padding:24px 12px;background-color:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b;-webkit-font-smoothing:antialiased;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;">'
+        . '<tr><td style="background-color:#0a0a0a;border-top:4px solid #ff343b;padding:22px 24px;">'
+        . '<div style="font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#ff343b;font-weight:700;margin-bottom:4px;">Big 4 Digitals</div>'
+        . '<h1 style="margin:0;font-size:20px;line-height:1.3;color:#ffffff;font-weight:700;">' . htmlspecialchars($heading) . '</h1>'
+        . ($subtitle !== '' ? '<p style="margin:6px 0 0 0;font-size:13px;color:#d4d4d8;">' . htmlspecialchars($subtitle) . '</p>' : '')
+        . '</td></tr>'
+        . '<tr><td style="padding:24px;font-size:14px;line-height:1.6;color:#27272a;">'
+        . $contentHtml
+        . '</td></tr>'
+        . '<tr><td style="background-color:#fafafa;border-top:1px solid #e4e4e7;padding:16px 24px;font-size:12px;line-height:1.5;color:#71717a;">'
+        . '<div style="font-weight:700;color:#18181b;margin-bottom:4px;">Big 4 Digitals • Clinic &amp; Hospital HMS</div>'
+        . '<div>Website: <a href="https://big4digital.com/software/" style="color:#ff343b;text-decoration:none;">big4digital.com</a> &bull; Support: <a href="mailto:big4digitaladvisory@gmail.com" style="color:#18181b;text-decoration:none;">big4digitaladvisory@gmail.com</a></div>'
+        . '<div style="margin-top:6px;color:#a1a1aa;">' . htmlspecialchars($reasonText) . '</div>'
+        . '</td></tr>'
+        . '</table>'
+        . '</body></html>';
+}
+
+if ($action === 'get_mail_settings') {
+    $mailCfg = dnGetMailSettings($dataDir);
+    echo json_encode(['success' => true, 'settings' => dnMaskMailSettings($mailCfg)]);
+    exit();
+}
+
+if ($action === 'save_mail_settings') {
+    $inputMail = is_array($body['settings'] ?? null) ? $body['settings'] : $body;
+    $saved = dnSaveMailSettings($dataDir, $inputMail);
+    echo json_encode([
+        'success' => true,
+        'message' => 'SMTP & anti-spam mail settings saved to cloud storage.',
+        'settings' => dnMaskMailSettings($saved)
+    ]);
+    exit();
+}
+
+if ($action === 'diagnose_email' || $action === 'mail_diagnostics') {
+    echo json_encode(['success' => true, 'diagnostics' => dnDiagnoseMailDelivery($dataDir)]);
+    exit();
+}
+
 if ($action === 'test_email' || $action === 'send_test_email') {
-    $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'big4digitaladvisory@gmail.com');
-    $testSubject = 'Welcome to Big 4 Digitals - Your Clinic HMS Portal is Ready! [SMTP TEST]';
-    $testBody = '<div style="font-family: Arial, sans-serif; background: #030712; color: #fff; padding: 20px; border-radius: 12px; border: 1px solid #00e5ff;">'
-        . '<h2 style="color: #00e5ff;">Big 4 Digitals Gmail SMTP Test Successful</h2>'
-        . '<p>Gmail SMTP (smtp.gmail.com:465 SSL) is actively working and connected!</p>'
-        . '<p>Recipient: ' . htmlspecialchars($testTo) . '<br>Server time: ' . date('c') . '</p>'
-        . '</div>';
+    $mailCfg = dnGetMailSettings($dataDir);
+    $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : ($mailCfg['adminNotifyEmail'] ?: 'big4digitaladvisory@gmail.com'));
+    $testSubject = 'Big 4 Digitals Email Delivery Verification';
+    $inner = '<p style="margin-top:0;">Assalam-o-Alaikum,</p>'
+        . '<p>This is a live deliverability check from your <strong>Big 4 Digitals</strong> portal backend.</p>'
+        . '<table role="presentation" width="100%" cellpadding="8" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:16px 0;font-size:13px;">'
+        . '<tr><td style="color:#64748b;width:140px;"><strong>Recipient:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($testTo) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>SMTP Host:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($mailCfg['smtpHost'] . ':' . $mailCfg['smtpPort']) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Server Time:</strong></td><td style="color:#0f172a;">' . htmlspecialchars(date('Y-m-d H:i:s T')) . '</td></tr>'
+        . '</table>'
+        . '<p style="margin-bottom:0;color:#52525b;">Clean MIME base64 headers, aligned From/Message-ID, and plain-text fallback are active.</p>';
+    $testBody = dnBuildCleanTransactionalEmail('Email Delivery Check', 'Inbox Placement & SMTP Authentication Test', $inner, 'Sent upon administrator request from Super Admin diagnostics.');
     $ok = dnSendGmailSmtp($testTo, $testSubject, $testBody);
+    $trace = $GLOBALS['dn_last_mail_trace'] ?? null;
     echo json_encode([
         'success' => $ok,
-        'message' => $ok ? "Test email successfully sent to {$testTo} via Gmail SMTP (465 SSL)!" : 'Failed to send email via SMTP',
+        'message' => $ok
+            ? "Test email dispatched to {$testTo} via " . ($trace['transport'] ?? ($mailCfg['smtpHost'] . ':' . $mailCfg['smtpPort']))
+            : 'Failed to dispatch email: ' . ($trace['error'] ?? 'SMTP error'),
         'recipient' => $testTo,
-        'smtpHost' => 'smtp.gmail.com:465'
+        'smtpHost' => $mailCfg['smtpHost'] . ':' . $mailCfg['smtpPort'],
+        'trace' => $trace
     ]);
     exit();
 }
 
 if ($action === 'newsletter' || $action === 'send_broadcast') {
-    $subject = !empty($body['subject']) ? $body['subject'] : 'Important Update from Big 4 Digitals';
-    $messageText = !empty($body['message']) ? $body['message'] : '';
+    $subject = !empty($body['subject']) ? trim((string)$body['subject']) : 'Official Notice from Big 4 Digitals';
+    $messageText = !empty($body['message']) ? (string)$body['message'] : '';
 
     if (empty($messageText)) {
         http_response_code(400);
@@ -342,13 +394,11 @@ if ($action === 'newsletter' || $action === 'send_broadcast') {
     foreach ($tenants as $t) {
         $email = $t['email'] ?? ($t['adminUser']['email'] ?? '');
         if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $broadcastHtml = '<!DOCTYPE html><html><body style="font-family: Arial, sans-serif; background-color: #030712; color: #f8fafc; padding: 20px;">'
-                . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #1e293b; border-radius: 12px; padding: 24px;">'
-                . '<h2 style="color: #00e5ff; margin-top: 0;">Big 4 Digitals Official Announcement</h2>'
-                . '<p style="color: #e2e8f0; font-size: 14px; line-height: 1.6;">' . nl2br(htmlspecialchars($messageText)) . '</p>'
-                . '<div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8;">'
-                . 'Sent by Big 4 Digitals Official (<a href="mailto:big4digitaladvisory@gmail.com" style="color: #00e5ff;">big4digitaladvisory@gmail.com</a>)'
-                . '</div></div></body></html>';
+            $inner = '<p style="margin-top:0;">Assalam-o-Alaikum,</p>'
+                . '<div style="padding:14px 16px;background:#f8fafc;border-left:4px solid #ff343b;border-radius:6px;color:#18181b;">'
+                . nl2br(htmlspecialchars($messageText))
+                . '</div>';
+            $broadcastHtml = dnBuildCleanTransactionalEmail('Official Update', 'Big 4 Digitals Clinic & Hospital HMS', $inner, 'You received this update because your clinic has an account on Big 4 Digitals.');
             dnSendGmailSmtp($email, $subject, $broadcastHtml);
             $sentCount++;
         }
@@ -428,19 +478,19 @@ if ($action === 'submit_lead') {
     dnWriteJsonFile($notifsFile, array_slice($notifications, 0, 100));
     syncToSecondaryDataDirs('notifications.json', array_slice($notifications, 0, 100));
 
-    $leadHtml = '<div style="font-family: Arial, sans-serif; background: #030712; color: #f8fafc; padding: 24px;">'
-        . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #00e5ff; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #00e5ff; margin-top: 0;">' . htmlspecialchars($source === 'QUOTE_FORM' ? 'New Quote Request' : 'New Contact Inquiry') . '</h2>'
-        . '<p><strong>Name:</strong> ' . htmlspecialchars($name) . '<br>'
-        . '<strong>Email:</strong> ' . htmlspecialchars($email) . '<br>'
-        . '<strong>Phone:</strong> ' . htmlspecialchars($phone ?: 'N/A') . '<br>'
-        . '<strong>Company:</strong> ' . htmlspecialchars($company ?: 'N/A') . '<br>'
-        . '<strong>Services:</strong> ' . htmlspecialchars($svcStr) . '<br>'
-        . ($budget ? '<strong>Budget:</strong> ' . htmlspecialchars($budget) . '<br>' : '')
-        . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
-        . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
-        . '</div></div>';
-    dnSendGmailSmtp('big4digitaladvisory@gmail.com', "New Website Lead ({$source}): {$name}", $leadHtml);
+    $mailCfg = dnGetMailSettings($dataDir);
+    $leadInner = '<table role="presentation" width="100%" cellpadding="8" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">'
+        . '<tr><td style="color:#64748b;width:130px;"><strong>Name:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($name) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Email:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($email) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Phone:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($phone ?: 'N/A') . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Company:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($company ?: 'N/A') . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Services:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($svcStr) . '</td></tr>'
+        . ($budget ? '<tr><td style="color:#64748b;"><strong>Budget:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($budget) . '</td></tr>' : '')
+        . ($timeline ? '<tr><td style="color:#64748b;"><strong>Timeline:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($timeline) . '</td></tr>' : '')
+        . '</table>'
+        . '<p style="margin-top:16px;"><strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>';
+    $leadHtml = dnBuildCleanTransactionalEmail($source === 'QUOTE_FORM' ? 'New Quote Request' : 'New Contact Inquiry', 'Website Lead Alert', $leadInner, 'Submitted from the Big 4 Digitals website contact/quote form.');
+    dnSendGmailSmtp($mailCfg['adminNotifyEmail'] ?: 'big4digitaladvisory@gmail.com', "Website Lead ({$source}): {$name}", $leadHtml);
 
     echo json_encode([
         'success' => true,
@@ -717,34 +767,33 @@ if ($action === 'register_tenant' || $action === 'register') {
     dnWriteJsonFile($notifsFile, $notifications);
     syncToSecondaryDataDirs('notifications.json', $notifications);
 
+    $mailCfg = dnGetMailSettings($dataDir);
     if ($ownerEmail !== '' && filter_var($ownerEmail, FILTER_VALIDATE_EMAIL)) {
-        $clientSubject = 'Welcome to Big 4 Digitals - Your Clinic HMS Portal is Ready!';
-        $clientHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
-            . '<body style="font-family: Arial, sans-serif; background-color: #030712; color: #f8fafc; padding: 24px; margin: 0;">'
-            . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">'
-            . '<div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 28px 24px; text-align: center; border-bottom: 2px solid #00e5ff;">'
-            . '<h1 style="color: #00e5ff; font-size: 24px; margin: 0 0 6px 0; font-weight: 900;">Big 4 Digitals Clinic HMS</h1>'
-            . '<p style="color: #94a3b8; font-size: 13px; margin: 0;">High-Performance Multi-Tenant Retail & Clinical SaaS</p></div>'
-            . '<div style="padding: 28px 24px;">'
-            . '<h2 style="color: #ffffff; font-size: 18px; margin-top: 0;">Assalam-o-Alaikum, ' . htmlspecialchars($ownerName) . '!</h2>'
-            . '<p style="color: #cbd5e1; font-size: 14px; line-height: 1.6;">Your dedicated cloud business portal for <strong>' . htmlspecialchars($storeName) . '</strong> is active on <strong>' . htmlspecialchars($planName) . '</strong>.</p>'
-            . '<div style="background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin: 24px 0;">'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Store:</strong> ' . htmlspecialchars($storeName) . '</p>'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Login Username:</strong> <code>' . htmlspecialchars($adminUser) . '</code></p>'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Password:</strong> <code>' . htmlspecialchars($adminPass) . '</code></p></div>'
-            . '<div style="text-align: center; margin: 30px 0;"><a href="https://big4digital.com/software/portal/?store=' . urlencode($subdomain) . '" style="background: linear-gradient(135deg, #00e5ff, #0077b6); color: #020617; font-weight: 900; font-size: 15px; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block;">Launch Cloud POS Portal &rarr;</a></div>'
-            . '</div></div></body></html>';
+        $portalUrl = 'https://big4digital.com/software/portal/?store=' . urlencode($subdomain);
+        $clientSubject = 'Your Big 4 Digitals Clinic Portal Details - ' . $storeName;
+        $clientInner = '<p style="margin-top:0;">Assalam-o-Alaikum <strong>' . htmlspecialchars($ownerName) . '</strong>,</p>'
+            . '<p>Your dedicated cloud workspace for <strong>' . htmlspecialchars($storeName) . '</strong> has been set up on the <strong>' . htmlspecialchars($planName) . '</strong> plan.</p>'
+            . '<table role="presentation" width="100%" cellpadding="10" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:18px 0;font-size:13px;">'
+            . '<tr><td style="color:#64748b;width:140px;border-bottom:1px solid #e2e8f0;"><strong>Clinic Name:</strong></td><td style="color:#0f172a;border-bottom:1px solid #e2e8f0;">' . htmlspecialchars($storeName) . '</td></tr>'
+            . '<tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;"><strong>Login Username:</strong></td><td style="color:#0f172a;font-family:monospace;border-bottom:1px solid #e2e8f0;">' . htmlspecialchars($adminUser) . '</td></tr>'
+            . '<tr><td style="color:#64748b;border-bottom:1px solid #e2e8f0;"><strong>Login Password:</strong></td><td style="color:#0f172a;font-family:monospace;border-bottom:1px solid #e2e8f0;">' . htmlspecialchars($adminPass) . '</td></tr>'
+            . '<tr><td style="color:#64748b;"><strong>Portal Link:</strong></td><td style="color:#0f172a;"><a href="' . htmlspecialchars($portalUrl) . '" style="color:#ff343b;text-decoration:none;">' . htmlspecialchars($portalUrl) . '</a></td></tr>'
+            . '</table>'
+            . '<div style="text-align:center;margin:24px 0;"><a href="' . htmlspecialchars($portalUrl) . '" style="background-color:#ff343b;color:#ffffff;font-weight:700;font-size:14px;padding:12px 28px;text-decoration:none;border-radius:8px;display:inline-block;">Open Clinic HMS Portal</a></div>'
+            . '<p style="margin-bottom:0;font-size:12px;color:#71717a;">For activation or billing help, reply to this email or contact big4digitaladvisory@gmail.com.</p>';
+        $clientHtml = dnBuildCleanTransactionalEmail('Clinic HMS Portal Account', $storeName . ' (' . $planName . ')', $clientInner, 'You received this email because a clinic workspace was registered using this address on big4digital.com.');
         dnSendGmailSmtp($ownerEmail, $clientSubject, $clientHtml);
     }
 
-    $adminHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; border: 2px solid #f59e0b; border-radius: 14px;">'
-        . '<h2 style="color: #f59e0b; margin-top: 0;">New Client Registration</h2>'
-        . '<p><strong>Store:</strong> ' . htmlspecialchars($storeName) . ' (' . htmlspecialchars($subdomain) . ')<br>'
-        . '<strong>Owner:</strong> ' . htmlspecialchars($ownerName) . '<br>'
-        . '<strong>Phone:</strong> ' . htmlspecialchars($ownerPhone) . '<br>'
-        . '<strong>Email:</strong> ' . htmlspecialchars($ownerEmail) . '<br>'
-        . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p></div>';
-    dnSendGmailSmtp('big4digitaladvisory@gmail.com', "New Store Provisioned: {$storeName} [{$planName}]", $adminHtml);
+    $adminInner = '<table role="presentation" width="100%" cellpadding="8" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">'
+        . '<tr><td style="color:#64748b;width:130px;"><strong>Clinic:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($storeName) . ' (' . htmlspecialchars($subdomain) . ')</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Owner:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($ownerName) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Phone:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($ownerPhone) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Email:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($ownerEmail) . '</td></tr>'
+        . '<tr><td style="color:#64748b;"><strong>Plan:</strong></td><td style="color:#0f172a;">' . htmlspecialchars($planName) . '</td></tr>'
+        . '</table>';
+    $adminHtml = dnBuildCleanTransactionalEmail('New Client Registration', $storeName, $adminInner, 'Super Admin alert from Big 4 Digitals SaaS Engine.');
+    dnSendGmailSmtp($mailCfg['adminNotifyEmail'] ?: 'big4digitaladvisory@gmail.com', "New Clinic Provisioned: {$storeName} ({$planName})", $adminHtml);
 
     echo json_encode([
         'success' => true,
@@ -1306,13 +1355,11 @@ if ($action === 'send_recovery_otp') {
     ];
     dnWriteJsonFile($otpTokensFile, $tokens);
 
-    $mailHtml = '<div style="font-family: Arial, sans-serif; background: #030712; color: #f8fafc; padding: 24px;">'
-        . '<div style="max-width: 520px; margin: 0 auto; background: #0b132b; border: 1px solid #00e5ff; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #00e5ff; margin-top: 0;">Big 4 Digitals Password Reset Code</h2>'
-        . '<p>Use this 6-digit verification code to reset the password for <strong>' . htmlspecialchars($targetName) . '</strong>:</p>'
-        . '<div style="background: #020617; border: 2px solid #f59e0b; border-radius: 10px; padding: 16px; text-align: center; font-family: monospace; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #f59e0b;">' . $otp . '</div>'
-        . '<p style="font-size: 12px; color: #94a3b8; margin-top: 16px;">This code expires in 10 minutes. Do not share this code with anyone.</p></div></div>';
-    dnSendGmailSmtp($targetEmail, 'Big 4 Digitals Password Recovery Code: ' . $otp, $mailHtml);
+    $otpInner = '<p style="margin-top:0;">Use this 6-digit verification code to reset the password for <strong>' . htmlspecialchars($targetName) . '</strong>:</p>'
+        . '<div style="background:#f8fafc;border:2px solid #0a0a0a;border-radius:10px;padding:16px;text-align:center;font-family:monospace;font-size:28px;font-weight:700;letter-spacing:6px;color:#0a0a0a;margin:18px 0;">' . $otp . '</div>'
+        . '<p style="font-size:12px;color:#71717a;margin-bottom:0;">This verification code expires in 10 minutes. If you did not request a reset, you can safely ignore this message.</p>';
+    $mailHtml = dnBuildCleanTransactionalEmail('Password Reset Verification', 'Security One-Time Code', $otpInner, 'Sent upon password recovery request at big4digital.com/software/portal/.');
+    dnSendGmailSmtp($targetEmail, 'Big 4 Digitals Verification Code: ' . $otp, $mailHtml);
 
     $parts = explode('@', $targetEmail);
     $uPart = $parts[0] ?? 'user';

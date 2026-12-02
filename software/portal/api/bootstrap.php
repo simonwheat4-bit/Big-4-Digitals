@@ -891,23 +891,105 @@ function dnDeleteWorkspace($dataDir, $subdomain) {
     if (file_exists($p)) @unlink($p);
 }
 
-function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'Big 4 Digitals') {
-    if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
-        return true;
-    }
-    $smtpHost = 'ssl://smtp.gmail.com';
-    $smtpPort = 465;
-    $smtpUser = getenv('BIG4_SMTP_USER') ?: 'digitalsnovaofficial@gmail.com';
-    $smtpPass = getenv('BIG4_SMTP_PASS') ?: 'rfnygyzvohahoqde';
-    $replyEmail = 'big4digitaladvisory@gmail.com';
+function dnGetDefaultMailSettings() {
+    $envUser = trim((string)(getenv('BIG4_SMTP_USER') ?: ''));
+    $envPass = trim((string)(getenv('BIG4_SMTP_PASS') ?: ''));
+    $defaultUser = $envUser !== '' ? $envUser : 'digitalsnovaofficial@gmail.com';
+    return [
+        'provider' => 'gmail',
+        'smtpHost' => trim((string)(getenv('BIG4_SMTP_HOST') ?: 'smtp.gmail.com')),
+        'smtpPort' => intval(getenv('BIG4_SMTP_PORT') ?: 465),
+        'smtpSecurity' => trim((string)(getenv('BIG4_SMTP_SECURITY') ?: 'ssl')),
+        'smtpUser' => $defaultUser,
+        'smtpPass' => $envPass !== '' ? $envPass : 'rfnygyzvohahoqde',
+        'fromEmail' => trim((string)(getenv('BIG4_FROM_EMAIL') ?: $defaultUser)),
+        'fromName' => trim((string)(getenv('BIG4_FROM_NAME') ?: 'Big 4 Digitals')),
+        'replyTo' => trim((string)(getenv('BIG4_REPLY_TO') ?: 'big4digitaladvisory@gmail.com')),
+        'adminNotifyEmail' => 'big4digitaladvisory@gmail.com',
+        'updatedAt' => date('c')
+    ];
+}
 
-    // 1. Build clean plain-text fallback for anti-spam deliverability
+function dnGetMailSettings($dataDir) {
+    $filePath = $dataDir . '/mail_settings.json';
+    $saved = dnReadUnifiedJson($filePath, 'mail_settings.json', null);
+    $defaults = dnGetDefaultMailSettings();
+    if (!is_array($saved)) {
+        return $defaults;
+    }
+    $merged = array_merge($defaults, $saved);
+    foreach (['smtpHost', 'smtpSecurity', 'smtpUser', 'smtpPass', 'fromEmail', 'fromName', 'replyTo', 'adminNotifyEmail', 'provider'] as $k) {
+        $v = trim((string)($merged[$k] ?? ''));
+        if ($v === '' && isset($defaults[$k])) {
+            $merged[$k] = $defaults[$k];
+        } else {
+            $merged[$k] = $v;
+        }
+    }
+    $merged['smtpPort'] = intval($merged['smtpPort'] ?? 465) ?: 465;
+    if (trim((string)($merged['fromEmail'] ?? '')) === '') {
+        $merged['fromEmail'] = $merged['smtpUser'];
+    }
+    return $merged;
+}
+
+function dnMaskMailSettings($settings) {
+    $out = $settings;
+    $pass = (string)($settings['smtpPass'] ?? '');
+    $out['hasPassword'] = $pass !== '';
+    $out['smtpPass'] = '';
+    $out['maskedPass'] = $pass !== '' ? str_repeat('*', max(8, strlen($pass) - 4)) . substr($pass, -4) : '';
+    return $out;
+}
+
+function dnSaveMailSettings($dataDir, $input) {
+    $filePath = $dataDir . '/mail_settings.json';
+    $current = dnGetMailSettings($dataDir);
+    $clean = $current;
+    $fields = ['provider', 'smtpHost', 'smtpSecurity', 'smtpUser', 'fromEmail', 'fromName', 'replyTo', 'adminNotifyEmail'];
+    foreach ($fields as $f) {
+        if (isset($input[$f])) {
+            $clean[$f] = trim((string)$input[$f]);
+        }
+    }
+    if (isset($input['smtpPort']) && is_numeric($input['smtpPort'])) {
+        $clean['smtpPort'] = max(1, intval($input['smtpPort']));
+    }
+    if (isset($input['smtpPass'])) {
+        $newPass = trim((string)$input['smtpPass']);
+        if ($newPass !== '' && strpos($newPass, '****') === false) {
+            // Strip spaces from Gmail 16-char App Passwords automatically
+            $clean['smtpPass'] = (stripos($clean['smtpHost'], 'gmail.com') !== false)
+                ? preg_replace('/\s+/', '', $newPass)
+                : $newPass;
+        }
+    }
+    if ($clean['fromEmail'] === '') {
+        $clean['fromEmail'] = $clean['smtpUser'];
+    }
+    $clean['updatedAt'] = date('c');
+    dnWriteJsonFile($filePath, $clean);
+    dnSyncToSecondaryDataDirs('mail_settings.json', $clean, $dataDir);
+    return $clean;
+}
+
+function dnEncodeMailHeaderText($text) {
+    $clean = preg_replace('/[\r\n]+/', ' ', trim((string)$text));
+    if ($clean === '') return '';
+    if (preg_match('/[^\x20-\x7E]/', $clean)) {
+        return '=?UTF-8?B?' . base64_encode($clean) . '?=';
+    }
+    return $clean;
+}
+
+function dnBuildPlainTextFromHtml($htmlBody, $subject) {
     $cleanPlainText = strip_tags(preg_replace([
         '/<style[^>]*>.*?<\/style>/is',
         '/<script[^>]*>.*?<\/script>/is',
         '/<br\s*\/?>/i',
         '/<\/p>/i',
         '/<\/tr>/i',
+        '/<\/h[1-6]>/i',
         '/<\/div>/i',
         '/<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)<\/a>/i'
     ], [
@@ -916,50 +998,34 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'Big 4 Dig
         "\r\n",
         "\r\n\r\n",
         "\r\n",
+        "\r\n\r\n",
         "\r\n",
         '$2 ($1)'
-    ], $htmlBody));
-    $cleanPlainText = trim(html_entity_decode($cleanPlainText, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    ], (string)$htmlBody));
+    $cleanPlainText = html_entity_decode($cleanPlainText, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $cleanPlainText = preg_replace("/[ \t]+/", ' ', $cleanPlainText);
+    $cleanPlainText = preg_replace("/(\r\n|\r|\n){3,}/", "\r\n\r\n", $cleanPlainText);
+    $cleanPlainText = trim($cleanPlainText);
     if ($cleanPlainText === '') {
         $cleanPlainText = $subject . "\r\nPlease view this email in an HTML-compatible client.";
     }
+    return $cleanPlainText;
+}
 
-    // 2. Strict anti-spam headers and multipart/alternative MIME envelope
-    $boundary = "==_Big4Digital_MIME_Boundary_" . md5(uniqid((string)time(), true));
-    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $encodedSender = '=?UTF-8?B?' . base64_encode($senderName) . '?=';
-    $messageId = '<' . time() . '.' . bin2hex(random_bytes(8)) . '@big4digital.com>';
-    $dateHeader = date('r');
+function dnRecordMailLog($dataDir, $entry) {
+    try {
+        $logFile = $dataDir . '/mail_logs.json';
+        $logs = dnReadJsonFile($logFile, []);
+        if (!is_array($logs)) $logs = [];
+        array_unshift($logs, $entry);
+        dnWriteJsonFile($logFile, array_slice($logs, 0, 25));
+    } catch (Throwable $e) {
+        // Non-fatal logging failure
+    }
+}
 
-    $headers = [
-        'MIME-Version: 1.0',
-        'From: ' . $encodedSender . ' <' . $smtpUser . '>',
-        'Reply-To: ' . $encodedSender . ' <' . $replyEmail . '>',
-        'Return-Path: <' . $smtpUser . '>',
-        'Sender: <' . $smtpUser . '>',
-        'To: <' . $toEmail . '>',
-        'Date: ' . $dateHeader,
-        'Subject: ' . $encodedSubject,
-        'Message-ID: ' . $messageId,
-        'Auto-Submitted: auto-generated',
-        'X-Mailer: Big4Digital-Cloud-Engine/2.0',
-        'X-Auto-Response-Suppress: All',
-        'Content-Type: multipart/alternative; boundary="' . $boundary . '"'
-    ];
-
-    $bodyParts = [];
-    $bodyParts[] = "--" . $boundary;
-    $bodyParts[] = "Content-Type: text/plain; charset=UTF-8";
-    $bodyParts[] = "Content-Transfer-Encoding: 8bit\r\n";
-    $bodyParts[] = $cleanPlainText . "\r\n";
-    $bodyParts[] = "--" . $boundary;
-    $bodyParts[] = "Content-Type: text/html; charset=UTF-8";
-    $bodyParts[] = "Content-Transfer-Encoding: 8bit\r\n";
-    $bodyParts[] = $htmlBody . "\r\n";
-    $bodyParts[] = "--" . $boundary . "--";
-
-    $multipartPayload = implode("\r\n", $bodyParts);
-
+function dnAttemptSmtpTransaction($host, $port, $security, $smtpUser, $smtpPass, $envelopeFrom, $toEmail, $headers, $multipartPayload, $ehloDomain, $probeOnly = false) {
+    $transportHost = ($security === 'ssl' || intval($port) === 465) ? ('ssl://' . $host) : $host;
     $context = stream_context_create([
         'ssl' => [
             'verify_peer' => false,
@@ -967,48 +1033,327 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'Big 4 Dig
             'allow_self_signed' => true
         ]
     ]);
-
-    $socket = @stream_socket_client($smtpHost . ':' . $smtpPort, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $context);
+    $errno = 0;
+    $errstr = '';
+    $socket = @stream_socket_client($transportHost . ':' . intval($port), $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
-        return @mail($toEmail, $subject, $multipartPayload, implode("\r\n", $headers));
+        return ['ok' => false, 'stage' => 'connect', 'error' => "Connection failed ({$errno}): {$errstr}"];
     }
 
     stream_set_timeout($socket, 12);
-    $read = function($sock, $expectedCode) {
+    $read = function($sock) {
         $response = '';
         while ($line = fgets($sock, 515)) {
             $response .= $line;
-            if (substr($line, 3, 1) === ' ') break;
+            if (strlen($line) < 4 || substr($line, 3, 1) === ' ') break;
         }
         $code = intval(substr($response, 0, 3));
-        return ($code === $expectedCode || ($expectedCode === 250 && ($code === 250 || $code === 251)));
+        return ['code' => $code, 'raw' => trim($response)];
     };
     $send = function($sock, $cmd) {
         fputs($sock, $cmd . "\r\n");
     };
 
-    if (!$read($socket, 220)) { fclose($socket); return false; }
-    $send($socket, 'EHLO ' . ($_SERVER['SERVER_NAME'] ?? 'digitalsnova.com'));
-    if (!$read($socket, 250)) { fclose($socket); return false; }
-    $send($socket, 'AUTH LOGIN');
-    if (!$read($socket, 334)) { fclose($socket); return false; }
-    $send($socket, base64_encode($smtpUser));
-    if (!$read($socket, 334)) { fclose($socket); return false; }
-    $send($socket, base64_encode($smtpPass));
-    if (!$read($socket, 235)) { fclose($socket); return false; }
-    $send($socket, 'MAIL FROM:<' . $smtpUser . '>');
-    if (!$read($socket, 250)) { fclose($socket); return false; }
-    $send($socket, 'RCPT TO:<' . $toEmail . '>');
-    if (!$read($socket, 250)) { fclose($socket); return false; }
-    $send($socket, 'DATA');
-    if (!$read($socket, 354)) { fclose($socket); return false; }
+    $r = $read($socket);
+    if ($r['code'] !== 220) {
+        fclose($socket);
+        return ['ok' => false, 'stage' => 'greeting', 'error' => $r['raw'] ?: 'No SMTP 220 greeting'];
+    }
 
-    $payload = implode("\r\n", $headers) . "\r\n\r\n" . $multipartPayload . "\r\n.";
-    $send($socket, $payload);
-    $sent = $read($socket, 250);
+    $send($socket, 'EHLO ' . $ehloDomain);
+    $r = $read($socket);
+    if ($r['code'] !== 250) {
+        fclose($socket);
+        return ['ok' => false, 'stage' => 'ehlo', 'error' => $r['raw'] ?: 'EHLO rejected'];
+    }
+
+    if ($security === 'tls' || intval($port) === 587) {
+        $send($socket, 'STARTTLS');
+        $r = $read($socket);
+        if ($r['code'] !== 220) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'starttls', 'error' => $r['raw'] ?: 'STARTTLS failed'];
+        }
+        $cryptoMethod = defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')
+            ? (STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | (defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT') ? STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT : 0))
+            : STREAM_CRYPTO_METHOD_TLS_CLIENT;
+        if (!@stream_socket_enable_crypto($socket, true, $cryptoMethod)) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'tls_handshake', 'error' => 'TLS negotiation failed'];
+        }
+        $send($socket, 'EHLO ' . $ehloDomain);
+        $r = $read($socket);
+        if ($r['code'] !== 250) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'ehlo_tls', 'error' => $r['raw'] ?: 'Post-TLS EHLO rejected'];
+        }
+    }
+
+    // Prefer AUTH LOGIN, fallback to AUTH PLAIN if server offers PLAIN only
+    $send($socket, 'AUTH LOGIN');
+    $r = $read($socket);
+    if ($r['code'] === 334) {
+        $send($socket, base64_encode($smtpUser));
+        $r = $read($socket);
+        if ($r['code'] !== 334) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'auth_user', 'error' => $r['raw'] ?: 'SMTP username rejected'];
+        }
+        $send($socket, base64_encode($smtpPass));
+        $r = $read($socket);
+        if ($r['code'] !== 235) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'auth_pass', 'error' => $r['raw'] ?: 'SMTP password/App Password rejected'];
+        }
+    } else {
+        $plainToken = base64_encode("\0" . $smtpUser . "\0" . $smtpPass);
+        $send($socket, 'AUTH PLAIN ' . $plainToken);
+        $r = $read($socket);
+        if ($r['code'] !== 235) {
+            fclose($socket);
+            return ['ok' => false, 'stage' => 'auth_plain', 'error' => $r['raw'] ?: 'SMTP authentication rejected'];
+        }
+    }
+
+    if ($probeOnly) {
+        $send($socket, 'QUIT');
+        fclose($socket);
+        return ['ok' => true, 'stage' => 'auth_ok', 'error' => ''];
+    }
+
+    $send($socket, 'MAIL FROM:<' . $envelopeFrom . '>');
+    $r = $read($socket);
+    if (!in_array($r['code'], [250, 251], true)) {
+        fclose($socket);
+        return ['ok' => false, 'stage' => 'mail_from', 'error' => $r['raw'] ?: 'MAIL FROM rejected'];
+    }
+
+    $send($socket, 'RCPT TO:<' . $toEmail . '>');
+    $r = $read($socket);
+    if (!in_array($r['code'], [250, 251], true)) {
+        fclose($socket);
+        return ['ok' => false, 'stage' => 'rcpt_to', 'error' => $r['raw'] ?: 'RCPT TO rejected'];
+    }
+
+    $send($socket, 'DATA');
+    $r = $read($socket);
+    if ($r['code'] !== 354) {
+        fclose($socket);
+        return ['ok' => false, 'stage' => 'data', 'error' => $r['raw'] ?: 'DATA command rejected'];
+    }
+
+    $rawMessage = implode("\r\n", $headers) . "\r\n\r\n" . $multipartPayload;
+    $rawMessage = str_replace(["\r\n", "\r"], "\n", $rawMessage);
+    $rawMessage = str_replace("\n", "\r\n", $rawMessage);
+    // RFC 5321 dot-stuffing so lines beginning with "." never truncate DATA early
+    $rawMessage = preg_replace('/^\./m', '..', $rawMessage);
+    $send($socket, $rawMessage . "\r\n.");
+    $r = $read($socket);
+    $sent = in_array($r['code'], [250, 251], true);
     $send($socket, 'QUIT');
     fclose($socket);
-    return $sent;
+    return ['ok' => $sent, 'stage' => $sent ? 'sent' : 'data_end', 'error' => $sent ? '' : ($r['raw'] ?: 'Message rejected after DATA')];
+}
+
+function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'Big 4 Digitals') {
+    if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
+        return true;
+    }
+    $dataDir = dnResolveDataDir();
+    $mailCfg = dnGetMailSettings($dataDir);
+
+    $smtpHost = trim((string)($mailCfg['smtpHost'] ?? 'smtp.gmail.com'));
+    $smtpPort = intval($mailCfg['smtpPort'] ?? 465) ?: 465;
+    $smtpSecurity = strtolower(trim((string)($mailCfg['smtpSecurity'] ?? ($smtpPort === 587 ? 'tls' : 'ssl'))));
+    $smtpUser = trim((string)($mailCfg['smtpUser'] ?? ''));
+    $smtpPass = (string)($mailCfg['smtpPass'] ?? '');
+    $senderNameClean = trim((string)$senderName) !== '' ? trim((string)$senderName) : ($mailCfg['fromName'] ?? 'Big 4 Digitals');
+
+    $isGmailRelay = (stripos($smtpHost, 'gmail.com') !== false || stripos($smtpHost, 'googlemail.com') !== false);
+    $configuredFrom = trim((string)($mailCfg['fromEmail'] ?? $smtpUser));
+    // On Gmail relay, From MUST align with authenticated Gmail account to preserve valid DKIM & SPF alignment
+    $effectiveFrom = ($isGmailRelay || !filter_var($configuredFrom, FILTER_VALIDATE_EMAIL)) ? $smtpUser : $configuredFrom;
+
+    $replyTo = trim((string)($mailCfg['replyTo'] ?? ''));
+    // Avoid free-mail From -> different @gmail.com Reply-To mismatch (major Gmail spam trigger)
+    $useReplyTo = '';
+    if (filter_var($replyTo, FILTER_VALIDATE_EMAIL) && strtolower($replyTo) !== strtolower($effectiveFrom)) {
+        $fromDom = strtolower(substr(strrchr($effectiveFrom, '@') ?: '', 1));
+        $replyDom = strtolower(substr(strrchr($replyTo, '@') ?: '', 1));
+        if (!($fromDom === 'gmail.com' && $replyDom === 'gmail.com')) {
+            $useReplyTo = $replyTo;
+        }
+    }
+
+    $cleanPlainText = dnBuildPlainTextFromHtml($htmlBody, $subject);
+
+    $boundary = '=_b4d_' . bin2hex(random_bytes(12));
+    $encodedSubject = dnEncodeMailHeaderText($subject);
+    $encodedSender = dnEncodeMailHeaderText($senderNameClean);
+    $fromHeader = $encodedSender !== '' ? ($encodedSender . ' <' . $effectiveFrom . '>') : ('<' . $effectiveFrom . '>');
+    $msgDomain = strtolower(substr(strrchr($effectiveFrom, '@') ?: '@big4digital.com', 1));
+    $messageId = '<' . gmdate('YmdHis') . '.' . bin2hex(random_bytes(8)) . '@' . $msgDomain . '>';
+    $dateHeader = date('r');
+    $ehloDomain = 'big4digital.com';
+
+    $commonHeaders = [
+        'MIME-Version: 1.0',
+        'Date: ' . $dateHeader,
+        'From: ' . $fromHeader,
+        'Message-ID: ' . $messageId
+    ];
+    if ($useReplyTo !== '') {
+        $commonHeaders[] = 'Reply-To: ' . ($encodedSender !== '' ? ($encodedSender . ' <' . $useReplyTo . '>') : ('<' . $useReplyTo . '>'));
+    }
+    $commonHeaders[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+
+    $smtpHeaders = array_merge($commonHeaders, [
+        'To: <' . $toEmail . '>',
+        'Subject: ' . $encodedSubject
+    ]);
+
+    // Base64-encode both MIME parts with 76-char RFC-compliant line wrapping (fixes >998-char HTML line length violations)
+    $plainB64 = rtrim(chunk_split(base64_encode($cleanPlainText), 76, "\r\n"));
+    $htmlB64 = rtrim(chunk_split(base64_encode((string)$htmlBody), 76, "\r\n"));
+
+    $bodyParts = [
+        '--' . $boundary,
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        $plainB64,
+        '--' . $boundary,
+        'Content-Type: text/html; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        $htmlB64,
+        '--' . $boundary . '--'
+    ];
+    $multipartPayload = implode("\r\n", $bodyParts);
+
+    $attempts = [[$smtpHost, $smtpPort, $smtpSecurity]];
+    if ($isGmailRelay) {
+        if ($smtpPort !== 587) $attempts[] = ['smtp.gmail.com', 587, 'tls'];
+        if ($smtpPort !== 465) $attempts[] = ['smtp.gmail.com', 465, 'ssl'];
+    } elseif ($smtpPort === 465) {
+        $attempts[] = [$smtpHost, 587, 'tls'];
+    } elseif ($smtpPort === 587) {
+        $attempts[] = [$smtpHost, 465, 'ssl'];
+    }
+
+    $lastError = '';
+    foreach ($attempts as $att) {
+        list($h, $p, $sec) = $att;
+        $res = dnAttemptSmtpTransaction($h, $p, $sec, $smtpUser, $smtpPass, $effectiveFrom, $toEmail, $smtpHeaders, $multipartPayload, $ehloDomain, false);
+        if (!empty($res['ok'])) {
+            $trace = ['ok' => true, 'transport' => "{$h}:{$p} ({$sec})", 'fromEmail' => $effectiveFrom, 'error' => ''];
+            $GLOBALS['dn_last_mail_trace'] = $trace;
+            dnRecordMailLog($dataDir, array_merge($trace, ['to' => $toEmail, 'subject' => $subject, 'at' => date('c')]));
+            return true;
+        }
+        $lastError = ($res['stage'] ?? 'smtp') . ': ' . ($res['error'] ?? 'failed');
+    }
+
+    // Fallback to Hostinger local MTA ONLY with big4digital.com address (never forge @gmail.com from non-Google IPs)
+    $fallbackFrom = (strtolower(substr(strrchr($effectiveFrom, '@') ?: '', 1)) === 'big4digital.com')
+        ? $effectiveFrom
+        : 'noreply@big4digital.com';
+    $fallbackHeaders = [
+        'MIME-Version: 1.0',
+        'Date: ' . $dateHeader,
+        'From: ' . ($encodedSender !== '' ? ($encodedSender . ' <' . $fallbackFrom . '>') : ('<' . $fallbackFrom . '>')),
+        'Reply-To: ' . ($encodedSender !== '' ? ($encodedSender . ' <' . ($mailCfg['replyTo'] ?: 'big4digitaladvisory@gmail.com') . '>') : '<big4digitaladvisory@gmail.com>'),
+        'Message-ID: <' . gmdate('YmdHis') . '.' . bin2hex(random_bytes(8)) . '@big4digital.com>',
+        'Content-Type: multipart/alternative; boundary="' . $boundary . '"'
+    ];
+    $ok = @mail($toEmail, $encodedSubject, $multipartPayload, implode("\r\n", $fallbackHeaders), '-f ' . $fallbackFrom);
+    $trace = [
+        'ok' => (bool)$ok,
+        'transport' => 'php_mail_fallback',
+        'fromEmail' => $fallbackFrom,
+        'error' => 'SMTP failed (' . $lastError . '); used php mail() fallback'
+    ];
+    $GLOBALS['dn_last_mail_trace'] = $trace;
+    dnRecordMailLog($dataDir, array_merge($trace, ['to' => $toEmail, 'subject' => $subject, 'at' => date('c')]));
+    return (bool)$ok;
+}
+
+function dnDiagnoseMailDelivery($dataDir) {
+    $cfg = dnGetMailSettings($dataDir);
+    $host = $cfg['smtpHost'];
+    $port = intval($cfg['smtpPort']) ?: 465;
+    $sec = strtolower($cfg['smtpSecurity'] ?: ($port === 587 ? 'tls' : 'ssl'));
+    $user = $cfg['smtpUser'];
+    $pass = $cfg['smtpPass'];
+
+    $smtpProbe = dnAttemptSmtpTransaction($host, $port, $sec, $user, $pass, $user, $user, [], '', 'big4digital.com', true);
+    $fallbackProbe = null;
+    if (empty($smtpProbe['ok'])) {
+        $altPort = ($port === 465) ? 587 : 465;
+        $altSec = ($altPort === 587) ? 'tls' : 'ssl';
+        $fallbackProbe = dnAttemptSmtpTransaction($host, $altPort, $altSec, $user, $pass, $user, $user, [], '', 'big4digital.com', true);
+    }
+
+    $txtRecords = @dns_get_record('big4digital.com', DNS_TXT) ?: [];
+    $dmarcRecords = @dns_get_record('_dmarc.big4digital.com', DNS_TXT) ?: [];
+    $mxRecords = @dns_get_record('big4digital.com', DNS_MX) ?: [];
+
+    $spfFound = false;
+    $spfValue = '';
+    foreach ($txtRecords as $rec) {
+        $txt = (string)($rec['txt'] ?? '');
+        if (stripos($txt, 'v=spf1') !== false) {
+            $spfFound = true;
+            $spfValue = $txt;
+            break;
+        }
+    }
+    $dmarcFound = false;
+    $dmarcValue = '';
+    foreach ($dmarcRecords as $rec) {
+        $txt = (string)($rec['txt'] ?? '');
+        if (stripos($txt, 'v=DMARC1') !== false) {
+            $dmarcFound = true;
+            $dmarcValue = $txt;
+            break;
+        }
+    }
+
+    $issues = [];
+    if (empty($smtpProbe['ok']) && empty($fallbackProbe['ok'])) {
+        $issues[] = 'SMTP authentication failed (' . ($smtpProbe['error'] ?? 'unknown') . '). Configure valid Gmail App Password for big4digitaladvisory@gmail.com or Hostinger Email SMTP.';
+    }
+    if (stripos($user, 'digitalsnova') !== false) {
+        $issues[] = 'Sender email is still set to digitalsnovaofficial@gmail.com. Switch to big4digitaladvisory@gmail.com (with its 16-char Google App Password) or support@big4digital.com so From matches your brand.';
+    }
+    if (strtolower($user) !== strtolower($cfg['replyTo']) && stripos($user, '@gmail.com') !== false && stripos($cfg['replyTo'], '@gmail.com') !== false) {
+        $issues[] = 'Reply-To (' . $cfg['replyTo'] . ') differs from SMTP From (' . $user . '); cross-Gmail reply headers are suppressed automatically to avoid spam filters.';
+    }
+    if (!$spfFound) {
+        $issues[] = 'Missing SPF TXT record on big4digital.com DNS.';
+    }
+    if (!$dmarcFound) {
+        $issues[] = 'Missing DMARC TXT record at _dmarc.big4digital.com.';
+    }
+
+    $logs = dnReadJsonFile($dataDir . '/mail_logs.json', []);
+    return [
+        'settings' => dnMaskMailSettings($cfg),
+        'smtpProbe' => $smtpProbe,
+        'fallbackProbe' => $fallbackProbe,
+        'dns' => [
+            'domain' => 'big4digital.com',
+            'spfFound' => $spfFound,
+            'spfValue' => $spfValue,
+            'dmarcFound' => $dmarcFound,
+            'dmarcValue' => $dmarcValue,
+            'mxCount' => count($mxRecords),
+            'recommendedSpf' => 'v=spf1 include:_spf.mail.hostinger.com include:_spf.google.com ~all',
+            'recommendedDmarc' => 'v=DMARC1; p=quarantine; rua=mailto:big4digitaladvisory@gmail.com; adkim=r; aspf=r'
+        ],
+        'issues' => $issues,
+        'recentLogs' => is_array($logs) ? array_slice($logs, 0, 10) : []
+    ];
 }
 
 
