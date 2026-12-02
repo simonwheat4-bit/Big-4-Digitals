@@ -690,7 +690,8 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
     $totalDays = intval($t['cycleDays'] ?? 30);
     if ($totalDays <= 0) $totalDays = 30;
 
-    $isTrial = ($curPlanType === 'TRIAL_3_DAYS' || stripos($curPlanType, 'TRIAL') !== false || stripos($t['planName'] ?? '', 'Trial') !== false);
+    $isPaidPlan = in_array($curPlanType, ['MONTHLY', 'YEARLY', 'ONE_YEAR', 'ANNUAL', 'THREE_YEAR', '3_YEARS', 'ENTERPRISE', 'CUSTOM'], true);
+    $isTrial = !$isPaidPlan && ($curPlanType === 'TRIAL_3_DAYS' || stripos($curPlanType, 'TRIAL') !== false || stripos($t['planName'] ?? '', 'Trial') !== false);
     if ($isTrial && $totalDays > 7) {
         $totalDays = 3;
         $t['cycleDays'] = 3;
@@ -752,28 +753,20 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
             $bannerMsg = "Free Trial active ({$daysRem} day" . ($daysRem === 1 ? '' : 's') . " remaining).";
         }
     } else {
-        // REGULAR PAID PLAN LOGIC: 3-Day Grace Period
-        $graceEndTs = $expTs + (3 * 86400);
-        if ($now >= $graceEndTs || $cycleDay > ($totalDays + 3)) {
+        // ACTIVATED / PAID PLAN LOGIC: STRICT ZERO GRACE — Auto-lock immediately when activation time ends!
+        if ($now >= $expTs || $cycleDay > $totalDays) {
             $subState = 'LOCKED';
             $t['manualBlocked'] = false;
             $t['status'] = 'LOCKED';
             $graceRem = 0;
             $daysRem = 0;
-            $cycleDay = max($cycleDay, $totalDays + 4);
-            $bannerMsg = 'Subscription expired after Day ' . ($totalDays + 3) . " (Billing Day {$cycleDay}).";
-        } elseif ($now >= $expTs || $cycleDay > $totalDays) {
-            $subState = 'GRACE_PERIOD';
-            $t['manualBlocked'] = false;
-            $t['status'] = 'ACTIVE';
-            $graceRem = max(1, ceil(($graceEndTs - $now) / 86400));
-            $daysRem = 0;
-            $bannerMsg = "Grace Period Active (Day {$cycleDay}/" . ($totalDays + 3) . "). Renew within {$graceRem} day(s).";
+            $cycleDay = max($cycleDay, $totalDays + 1);
+            $bannerMsg = 'Subscription expired on ' . date('d M Y, h:i A', $expTs) . '. Please renew or enter a new Activation Key to unlock.';
         } else {
             $subState = 'ACTIVE';
             $t['manualBlocked'] = false;
             $t['status'] = 'ACTIVE';
-            $graceRem = 3;
+            $graceRem = 0;
             $daysRem = max(0, ceil(($expTs - $now) / 86400));
             $bannerMsg = '';
         }

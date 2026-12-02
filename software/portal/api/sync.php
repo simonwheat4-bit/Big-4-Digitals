@@ -2008,7 +2008,9 @@ if ($action === 'update_tenant') {
     }
 
     $t = &$tenants[$matchedIndex];
-    $scalarFields = ['name', 'businessName', 'logoUrl', 'phone', 'whatsappNumber', 'address', 'email', 'receiptHeader', 'receiptFooter', 'smsApiUrl', 'smsApiKey', 'adminPin', 'planType', 'planName', 'activeLicenseKey', 'vertical', 'sector', 'storeType', 'businessType'];
+    $prevPlanType = strtoupper(trim((string)($t['planType'] ?? '')));
+    $prevCycleDays = intval($t['cycleDays'] ?? 0);
+    $scalarFields = ['name', 'businessName', 'logoUrl', 'phone', 'whatsappNumber', 'address', 'email', 'receiptHeader', 'receiptFooter', 'smsApiUrl', 'smsApiKey', 'adminPin', 'planType', 'planName', 'activeLicenseKey', 'vertical', 'sector', 'storeType', 'businessType', 'subscriptionExpiry'];
     foreach ($scalarFields as $f) {
         if (array_key_exists($f, $updates) && $updates[$f] !== null) {
             $t[$f] = $updates[$f];
@@ -2041,8 +2043,19 @@ if ($action === 'update_tenant') {
             $t['subscriptionExpiry'] = date('c', strtotime("+{$remDays} days"));
         }
     }
+    $newPlanType = strtoupper(trim((string)($t['planType'] ?? '')));
+    $newCycleDays = intval($t['cycleDays'] ?? 0);
+    if (($newPlanType !== $prevPlanType || $newCycleDays !== $prevCycleDays) && !array_key_exists('subscriptionExpiry', $updates) && !isset($updates['billingCycleDay'])) {
+        $freshDays = max(1, $newCycleDays ?: 30);
+        $freshExpTs = time() + ($freshDays * 86400);
+        $t['lastPaymentDate'] = date('c');
+        $t['billingCycleDay'] = 1;
+        $t['subscriptionExpiry'] = date('c', $freshExpTs);
+        $t['manualBlocked'] = false;
+        $t['status'] = 'ACTIVE';
+    }
     if (isset($updates['planType']) && !isset($updates['planName'])) {
-        $vertNow = $t['vertical'] ?? 'RETAIL_MART';
+        $vertNow = $t['vertical'] ?? 'CLINIC_HMS';
         $resolvedNew = dnResolveSectorPlanPricing($vertNow, $updates['planType'], $effectivePlans);
         $t['planName'] = $resolvedNew['planName'];
     }
@@ -2177,6 +2190,8 @@ if ($action === 'run_midnight_cron') {
         if ($day <= $totalDays) {
             $remDays = max(1, $totalDays - $day + 1);
             $t['subscriptionExpiry'] = date('c', strtotime("+{$remDays} days"));
+        } else {
+            $t['subscriptionExpiry'] = date('c', time() - 60);
         }
         dnNormalizeTenantState($t, $effectivePlans);
         $st = $t['subscription']['state'] ?? 'ACTIVE';
@@ -2339,6 +2354,11 @@ if ($action === 'activate_license_key') {
         echo json_encode(['success' => false, 'error' => 'This License Key has been revoked by Super Admin.']);
         exit();
     }
+    if ($kStatus === 'ACTIVATED' || !empty($keys[$matchedKeyIdx]['activatedAt'])) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'This License Key has already been activated and cannot be reused. Please request a new License Key from Big 4 Digitals HQ.']);
+        exit();
+    }
 
     $kTid = $keys[$matchedKeyIdx]['tenantId'] ?? '';
     $kSub = strtolower(trim((string)($keys[$matchedKeyIdx]['subdomain'] ?? '')));
@@ -2358,16 +2378,20 @@ if ($action === 'activate_license_key') {
     }
 
     $days = max(1, intval($keys[$matchedKeyIdx]['cycleDays'] ?? 30));
-    $fee = floatval($keys[$matchedKeyIdx]['fee'] ?? ($tenants[$tIdx]['monthlyFee'] ?? 4999));
-    $planType = $keys[$matchedKeyIdx]['planType'] ?? 'MONTHLY';
-    $expTs = strtotime("+{$days} days");
+    $fee = floatval($keys[$matchedKeyIdx]['fee'] ?? ($tenants[$tIdx]['monthlyFee'] ?? 7999));
+    $planType = strtoupper(trim((string)($keys[$matchedKeyIdx]['planType'] ?? 'MONTHLY')));
+    $vertNow = $tenants[$tIdx]['vertical'] ?? 'CLINIC_HMS';
+    $resolvedPlan = dnResolveSectorPlanPricing($vertNow, $planType, $effectivePlans);
+    $expTs = time() + ($days * 86400);
 
     $keys[$matchedKeyIdx]['status'] = 'ACTIVATED';
     $keys[$matchedKeyIdx]['activatedAt'] = date('c');
+    $keys[$matchedKeyIdx]['expiresAt'] = date('c', $expTs);
     $keys[$matchedKeyIdx]['tenantId'] = $tenants[$tIdx]['id'];
     $keys[$matchedKeyIdx]['subdomain'] = $tenants[$tIdx]['subdomain'];
 
     $tenants[$tIdx]['planType'] = $planType;
+    $tenants[$tIdx]['planName'] = $resolvedPlan['planName'];
     $tenants[$tIdx]['cycleDays'] = $days;
     $tenants[$tIdx]['monthlyFee'] = $fee;
     $tenants[$tIdx]['monthly_fee'] = $fee;

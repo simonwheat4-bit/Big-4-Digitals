@@ -1,11 +1,11 @@
 {
-  "appVersion": "20261202b4d8",
-  "buildId": "20261202b4d8",
+  "appVersion": "20261202b4d9",
+  "buildId": "20261202b4d9",
   "forceReloadAt": 0,
   "maintenanceMode": false,
   "maintenanceMessage": "Scheduled platform upgrade is underway. Please wait a few minutes and refresh.",
   "globalNotice": "",
   "globalNoticeType": "INFO",
   "globalNoticeActive": false,
-  "updatedAt": "2026-12-02T11:47:00+05:00"
+  "updatedAt": "2026-12-02T16:02:00+05:00"
 }
