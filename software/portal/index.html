@@ -1241,25 +1241,38 @@
       /* =========================================================
          BIG4DIGITAL CENTRAL SUPER ADMIN HUB (CLINIC + LOYALTY)
          ========================================================= */
-      .b4d-sa-auth-mode {
+      div.b4d-auth-overlay.b4d-sa-auth-mode,
+      div[class*="b4d-auth-overlay"].b4d-sa-auth-mode {
         flex-direction: column !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        padding-top: 94px !important;
-        padding-bottom: 36px !important;
-        gap: 18px !important;
+        padding: 108px 16px 48px !important;
+        gap: 20px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
       }
-      .b4d-sa-auth-mode .b4d-glass-card {
+      div.b4d-auth-overlay.b4d-sa-auth-mode .b4d-glass-card,
+      div[class*="b4d-auth-overlay"].b4d-sa-auth-mode .b4d-glass-card {
+        flex: 0 0 auto !important;
         margin: 0 auto !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      div.b4d-auth-overlay.b4d-sa-auth-mode .b4d-glass-card form,
+      div.b4d-auth-overlay.b4d-sa-auth-mode .b4d-glass-card > div {
+        max-height: none !important;
+        overflow: visible !important;
       }
       #b4dSuperAdminHub {
+        flex: 0 0 auto !important;
         width: min(920px, 94vw);
         background: rgba(11, 11, 15, 0.92);
         backdrop-filter: blur(22px) saturate(160%);
         -webkit-backdrop-filter: blur(22px) saturate(160%);
         border: 1px solid rgba(255, 52, 59, 0.42);
         border-radius: 22px;
-        padding: 18px 20px;
+        padding: 15px 18px;
         box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78), 0 0 30px rgba(255, 52, 59, 0.14);
         color: #FFFFFF;
         box-sizing: border-box;
