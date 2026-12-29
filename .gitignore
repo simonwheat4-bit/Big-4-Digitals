@@ -41,6 +41,3 @@ loyalty-app/backups/
 loyalty-app/.env
 loyalty-app/.env.local
 loyalty-app/*.sqlite*
-
-# Temporarily exclude workflow until GitHub token has 'workflow' scope
-.github/workflows/deploy-hostinger.yml
