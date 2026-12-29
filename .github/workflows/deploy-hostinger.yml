@@ -139,6 +139,12 @@ jobs:
             --exclude-glob .github/** \
             --exclude-glob deploy/ \
             --exclude-glob deploy/** \
+            --exclude-glob loyalty-app/ \
+            --exclude-glob loyalty-app/** \
+            --exclude-glob node_modules/ \
+            --exclude-glob node_modules/** \
+            --exclude-glob .env* \
+            --exclude-glob *.sqlite* \
             --exclude-glob screenshots/ \
             --exclude-glob screenshots/** \
             --exclude-glob *.zip \

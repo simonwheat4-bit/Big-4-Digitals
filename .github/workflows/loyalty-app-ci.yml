@@ -1,0 +1,68 @@
+name: Loyalty App CI & Separate Deployment
+
+on:
+  push:
+    branches:
+      - staging/loyalty
+      - main
+    paths:
+      - "loyalty-app/**"
+      - ".github/workflows/loyalty-app-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loyalty-app
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: loyalty-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application bundle
+        run: npm run build
+
+      - name: Run security and data gate tests
+        run: npm test
+
+      - name: Validate production artifact
+        run: npm run validate
+
+  trigger-hostinger-loyalty-deploy:
+    needs: test-and-validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Hostinger staging webhook (if configured)
+        if: github.ref == 'refs/heads/staging/loyalty'
+        env:
+          WEBHOOK_URL: ${{ secrets.HOSTINGER_LOYALTY_STAGING_WEBHOOK }}
+        run: |
+          if [ -n "$WEBHOOK_URL" ]; then
+            curl -fsS -X POST "$WEBHOOK_URL"
+            echo "Triggered Hostinger staging deploy webhook."
+          else
+            echo "No HOSTINGER_LOYALTY_STAGING_WEBHOOK secret set; Hostinger native GitHub/MCP deployment handles staging."
+          fi
+
+      - name: Trigger Hostinger production webhook (if configured)
+        if: github.ref == 'refs/heads/main'
+        env:
+          WEBHOOK_URL: ${{ secrets.HOSTINGER_LOYALTY_PROD_WEBHOOK }}
+        run: |
+          if [ -n "$WEBHOOK_URL" ]; then
+            curl -fsS -X POST "$WEBHOOK_URL"
+            echo "Triggered Hostinger production deploy webhook."
+          else
+            echo "No HOSTINGER_LOYALTY_PROD_WEBHOOK secret set; Hostinger native GitHub/MCP deployment handles production."
+          fi
