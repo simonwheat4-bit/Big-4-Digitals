@@ -32,9 +32,9 @@ npm run dev
    - Select **Node.js 24** (or 22 LTS), Build command: `npm run build`, Start command: `npm start`.
    - Use Hostinger's temporary staging URL (`*.hostingersite.com`) first before connecting `loyalty.big4digital.com`.
 4. **Configure Environment Variables in hPanel** (copy keys from `.env.example`):
-   - Set `NODE_ENV=production`, `DB_DIALECT=mysql`, `DB_HOST=localhost`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SESSION_SECRET`, `APP_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_BOOTSTRAP_SECRET`, `STAGING_LOCKDOWN=true`, `STAGING_ACCESS_CODE`, `SEED_DEMO=true` (staging only).
+   - Set `NODE_ENV=production`, `DATABASE_URL` (auto-provided by Hostinger Databases) OR `DB_DIALECT=mysql`, `DB_HOST=127.0.0.1` (not `localhost`!), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SESSION_SECRET`, `APP_ORIGIN`, `ADMIN_EMAIL`, `ADMIN_BOOTSTRAP_SECRET`, `STAGING_LOCKDOWN=true`, `STAGING_ACCESS_CODE`, `SEED_DEMO=true` (staging only).
 5. **Run Migrations & Super Admin Bootstrap**:
-   - Run `npm run migrate` and `npm run bootstrap-admin` (or bootstrap once via `/admin` First-Time Setup with `ADMIN_BOOTSTRAP_SECRET`, then remove `ADMIN_BOOTSTRAP_SECRET` from env vars).
+   - `npm start` automatically runs `runMigrations(db)` on boot (or set Start Command to `npm run migrate && npm start`, or import `migrations/mysql/001_init.sql` in Hostinger phpMyAdmin). Then open `/admin` -> First-Time Setup with `ADMIN_BOOTSTRAP_SECRET` and remove `ADMIN_BOOTSTRAP_SECRET` from env vars afterwards.
 
 ## Backups, Restore & Rollback
 - **Backup**: `npm run backup` writes a SHA-256 verified snapshot into `backups/` (or use Hostinger MySQL phpMyAdmin / automated daily backups).

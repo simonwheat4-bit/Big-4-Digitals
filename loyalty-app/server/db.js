@@ -13,8 +13,11 @@ function splitStatements(sql) {
 }
 
 export async function createMySqlDb(cfg) {
+  const rawHost = String(cfg.host || '127.0.0.1').trim();
+  // Node.js 17+ resolves 'localhost' to IPv6 ::1 which Hostinger MySQL rejects; force IPv4 127.0.0.1 unless explicitly overridden
+  const host = (rawHost === 'localhost' && !cfg.allowLocalhostSocket) ? '127.0.0.1' : rawHost;
   const pool = mysql.createPool({
-    host: cfg.host || 'localhost',
+    host,
     port: Number(cfg.port || 3306),
     user: cfg.user,
     password: cfg.password,
@@ -165,20 +168,41 @@ export async function runMigrations(db) {
   return ran;
 }
 
+export function resolveMySqlConfig(env = process.env) {
+  const dbUrl = String(env.DATABASE_URL || '').trim();
+  if (dbUrl && /^mysql2?:\/\//i.test(dbUrl)) {
+    const u = new URL(dbUrl);
+    return {
+      dialect: 'mysql',
+      host: decodeURIComponent(u.hostname || '127.0.0.1'),
+      port: Number(u.port || 3306),
+      user: decodeURIComponent(u.username || ''),
+      password: decodeURIComponent(u.password || ''),
+      database: decodeURIComponent(u.pathname.replace(/^\//, '')),
+      ssl: env.DB_SSL === 'true' || u.searchParams.get('ssl') === 'true',
+      allowLocalhostSocket: env.DB_ALLOW_LOCALHOST_SOCKET === 'true'
+    };
+  }
+  const dialect = String(env.DB_DIALECT || (env.DB_NAME ? 'mysql' : 'sqlite')).toLowerCase();
+  return {
+    dialect,
+    host: env.DB_HOST || '127.0.0.1',
+    port: Number(env.DB_PORT || 3306),
+    user: env.DB_USER || '',
+    password: env.DB_PASSWORD || '',
+    database: env.DB_NAME || '',
+    ssl: env.DB_SSL === 'true',
+    allowLocalhostSocket: env.DB_ALLOW_LOCALHOST_SOCKET === 'true'
+  };
+}
+
 export async function createConfiguredDb(env = process.env) {
-  const dialect = (env.DB_DIALECT || (env.DB_NAME ? 'mysql' : 'sqlite')).toLowerCase();
-  if (dialect === 'mysql') {
-    if (!env.DB_NAME || !env.DB_USER) {
-      throw new Error('MySQL configuration missing: set DB_HOST, DB_NAME, DB_USER, DB_PASSWORD.');
+  const cfg = resolveMySqlConfig(env);
+  if (cfg.dialect === 'mysql') {
+    if (!cfg.database || !cfg.user) {
+      throw new Error('MySQL configuration missing: set DATABASE_URL or DB_HOST, DB_NAME, DB_USER, DB_PASSWORD.');
     }
-    return createMySqlDb({
-      host: env.DB_HOST || 'localhost',
-      port: env.DB_PORT || 3306,
-      user: env.DB_USER,
-      password: env.DB_PASSWORD || '',
-      database: env.DB_NAME,
-      ssl: env.DB_SSL === 'true'
-    });
+    return createMySqlDb(cfg);
   }
   return createSqliteDb(env.SQLITE_PATH || ':memory:');
 }

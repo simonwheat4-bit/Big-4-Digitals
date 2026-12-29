@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSqliteDb, runMigrations } from '../server/db.js';
+import { createSqliteDb, resolveMySqlConfig, runMigrations } from '../server/db.js';
 import { seedStagingDemo } from '../server/catalog.js';
 import { createApp } from '../server/app.js';
 import { exportSnapshot } from './backup.mjs';
@@ -340,6 +340,16 @@ try {
     srv2.server.close();
     await db2.close();
   }
+
+  // Verify Hostinger DATABASE_URL parsing & 127.0.0.1 IPv4 default
+  const cfgUrl = resolveMySqlConfig({ DATABASE_URL: 'mysql://u123_user:p%40ss@127.0.0.1:3306/u123_loyal' });
+  assert.equal(cfgUrl.dialect, 'mysql');
+  assert.equal(cfgUrl.host, '127.0.0.1');
+  assert.equal(cfgUrl.user, 'u123_user');
+  assert.equal(cfgUrl.password, 'p@ss');
+  assert.equal(cfgUrl.database, 'u123_loyal');
+  const cfgHost = resolveMySqlConfig({ DB_DIALECT: 'mysql', DB_NAME: 'u123_db', DB_USER: 'u123_user' });
+  assert.equal(cfgHost.host, '127.0.0.1');
 
   console.log('PASS: Security Gate (no header spoofing, CSRF, RBAC, invites, reset, staging lockdown)');
   console.log('PASS: Data Gate (concurrent earn, idempotent earn/redeem retries, low-balance reject, audited adjust, persistence across restart, backup/restore)');
