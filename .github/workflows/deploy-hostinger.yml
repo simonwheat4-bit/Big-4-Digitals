@@ -46,23 +46,31 @@ jobs:
           context.check_hostname = False
           context.verify_mode = ssl.CERT_REQUIRED
 
-          ftps = FTP_TLS(context=context)
-          try:
-              ftps.connect(server, 21, timeout=30)
-              ftps.auth()
-              
+          import time
+          ftps = None
+          last_err = None
+          for attempt in range(1, 4):
               try:
-                  cert = ftps.sock.getpeercert()
-                  subject = dict(x[0] for x in cert.get('subject', ()))
-                  cn = subject.get('commonName', 'Unknown')
-                  print(f"✓ Valid CA-signed certificate verified. Hostinger CommonName: {cn}")
-              except Exception as ce:
-                  print(f"Notice reading cert: {ce}")
-
-              ftps.prot_p()
-              ftps.login(username, password)
-          except Exception as e:
-              print(f"❌ FTPS Connection/Authentication failed: {e}")
+                  candidate = FTP_TLS(context=context)
+                  candidate.connect(server, 21, timeout=35)
+                  candidate.auth()
+                  try:
+                      cert = candidate.sock.getpeercert()
+                      subject = dict(x[0] for x in cert.get('subject', ()))
+                      cn = subject.get('commonName', 'Unknown')
+                      print(f"✓ Valid CA-signed certificate verified. Hostinger CommonName: {cn}")
+                  except Exception as ce:
+                      print(f"Notice reading cert: {ce}")
+                  candidate.prot_p()
+                  candidate.login(username, password)
+                  ftps = candidate
+                  break
+              except Exception as e:
+                  last_err = e
+                  print(f"⚠️ FTPS attempt {attempt}/3 failed: {e}")
+                  time.sleep(5)
+          if ftps is None:
+              print(f"❌ FTPS Connection/Authentication failed after 3 attempts: {last_err}")
               sys.exit(1)
 
           pwd = ftps.pwd()
