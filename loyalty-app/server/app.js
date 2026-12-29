@@ -28,6 +28,12 @@ import {
 } from './auth.js';
 import { createRateLimiter } from './rateLimit.js';
 import {
+  renderHtmlWithSeo,
+  renderRobotsTxt,
+  renderSitemapXml,
+  resolveRouteSeo
+} from './seo.js';
+import {
   DESIGN_STYLES,
   TEMPLATES,
   buildScopedState,
@@ -464,7 +470,20 @@ export function createApp(db, options = {}) {
     res.status(404).json({ error: 'Not found' });
   });
 
-  // SPA Shell Routes
+  app.get('/robots.txt', (req, res) => {
+    const txt = renderRobotsTxt(req, { appOrigin, stagingLockdown });
+    res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'public, max-age=300').send(txt);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const xml = renderSitemapXml(req, { appOrigin, stagingLockdown });
+    if (stagingLockdown) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    res.type('application/xml; charset=utf-8').setHeader('Cache-Control', 'public, max-age=300').send(xml);
+  });
+
+  // SPA Shell Routes with dynamic per-route SEO metadata & strict noindex on private/staging views
   app.get('*', async (req, res) => {
     const p = req.path.replace(/\/$/, '') || '/';
     const isPortalRoute = ['/admin', '/wp-admin', '/business', '/staff'].includes(p);
@@ -473,13 +492,25 @@ export function createApp(db, options = {}) {
     if (stagingLockdown && !isPortalRoute && !hasQueryAuthBypass) {
       const { session } = await resolveRequestAuth(req);
       if (!hasStagingBypass(req, session)) {
-        res.status(401).type('text/html; charset=utf-8').setHeader('Cache-Control', 'no-store').send(stagingGateHtml(Boolean(stagingCode)));
+        res
+          .status(401)
+          .type('text/html; charset=utf-8')
+          .setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
+          .setHeader('Cache-Control', 'no-store')
+          .send(stagingGateHtml(Boolean(stagingCode)));
         return;
       }
     }
 
-    const html = devAutoAdmin ? assets.html : readBundleAssets().html;
-    res.type('text/html; charset=utf-8').setHeader('Cache-Control', 'no-store').send(html);
+    const seo = resolveRouteSeo(req, { appOrigin, stagingLockdown });
+    const rawHtml = devAutoAdmin ? assets.html : readBundleAssets().html;
+    const html = renderHtmlWithSeo(rawHtml, seo);
+    res
+      .status(seo.status)
+      .type('text/html; charset=utf-8')
+      .setHeader('X-Robots-Tag', seo.noindex ? 'noindex, nofollow, noarchive' : 'index, follow')
+      .setHeader('Cache-Control', seo.noindex ? 'no-store' : 'no-cache')
+      .send(html);
   });
 
   app.use((err, _req, res, _next) => {

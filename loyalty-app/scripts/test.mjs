@@ -336,9 +336,62 @@ try {
     assert.equal(pSt, 200);
     assert.equal(pJson.state.businesses[0].name, 'Test Bakery');
     assert.equal(pJson.state.customers.find((c) => c.contact === 'member1@example.test').balance, 4);
+
+    // Staging robots.txt blocks indexing
+    const [stRobStatus, stRobTxt] = await ownerA2.req('/robots.txt');
+    assert.equal(stRobStatus, 200);
+    assert.match(stRobTxt, /Disallow:\s*\//);
   } finally {
     srv2.server.close();
     await db2.close();
+  }
+
+  // Phase 3: Production SEO, Canonical, Sitemap, 404 & Private Noindex Gate
+  const db3 = await createSqliteDb(dbFile);
+  await runMigrations(db3);
+  const srv3 = await startServer(db3, { APP_ORIGIN: 'https://loyalty.big4digital.com', STAGING_LOCKDOWN: 'false' });
+  try {
+    const pub = async (p, hdrs = {}) => {
+      const r = await fetch(srv3.baseUrl + p, { headers: { 'X-Forwarded-Host': 'loyalty.big4digital.com', ...hdrs } });
+      return { status: r.status, xRobots: r.headers.get('x-robots-tag') || '', text: await r.text() };
+    };
+    const home = await pub('/');
+    assert.equal(home.status, 200);
+    assert.equal(home.xRobots, 'index, follow');
+    assert.match(home.text, /<link rel="canonical" href="https:\/\/loyalty\.big4digital\.com\/">/);
+    assert.match(home.text, /Back to Big4Digital/);
+
+    for (const p of ['/digital-loyalty-cards', '/qr-loyalty-cards', '/industries/cafe', '/privacy']) {
+      const res = await pub(p);
+      assert.equal(res.status, 200, p + ' must return 200');
+      assert.equal(res.xRobots, 'index, follow');
+      assert.match(res.text, new RegExp(`href="https://loyalty\\.big4digital\\.com${p}"`));
+    }
+
+    for (const priv of ['/admin', '/wp-admin', '/business', '/staff', '/?card=LL-TEST', '/?join=brew-demo']) {
+      const res = await pub(priv);
+      assert.equal(res.status, 200);
+      assert.match(res.xRobots, /noindex/);
+      assert.match(res.text, /content="noindex, nofollow, noarchive"/);
+    }
+
+    const nf = await pub('/does-not-exist-404');
+    assert.equal(nf.status, 404);
+    assert.match(nf.xRobots, /noindex/);
+
+    const rob = await pub('/robots.txt');
+    assert.equal(rob.status, 200);
+    assert.match(rob.text, /Disallow: \/admin/);
+    assert.match(rob.text, /Sitemap: https:\/\/loyalty\.big4digital\.com\/sitemap\.xml/);
+
+    const sm = await pub('/sitemap.xml');
+    assert.equal(sm.status, 200);
+    assert.match(sm.text, /https:\/\/loyalty\.big4digital\.com\/digital-loyalty-cards/);
+    assert.match(sm.text, /https:\/\/loyalty\.big4digital\.com\/industries\/cafe/);
+    assert.ok(!sm.text.includes('/admin') && !sm.text.includes('/business') && !sm.text.includes('/staff'));
+  } finally {
+    srv3.server.close();
+    await db3.close();
   }
 
   // Verify Hostinger DATABASE_URL parsing & 127.0.0.1 IPv4 default

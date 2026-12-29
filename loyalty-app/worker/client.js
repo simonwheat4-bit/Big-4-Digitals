@@ -20,13 +20,20 @@ function renderAuthGate(msg='',mode='login'){
  }else{
   body='<form id="authLoginForm" style="width:min(360px,90vw);text-align:left">'+field('Work email','authEmail','','email','required autocomplete="username"')+field('Password','authPass','','password','required autocomplete="current-password"')+'<button class="btn" style="width:100%;margin-top:8px">Sign In</button><div class="button-row" style="justify-content:center;margin-top:12px"><button type="button" class="btn secondary small-btn" data-auth-mode="forgot">Forgot password</button>'+(VIEW==='admin'&&!authBootstrapped?'<button type="button" class="btn secondary small-btn" data-auth-mode="bootstrap">First-Time Setup</button>':'')+'</div></form>';
  }
- app.innerHTML='<div class="marketing">'+landingNav()+'<div class="loading portal-error"><div class="brand-mark">L</div><h2>'+esc(title)+'</h2>'+(msg?'<p>'+esc(msg)+'</p>':'')+body+'<a href="/" style="margin-top:8px">Back to homepage</a></div></div>';
+ app.innerHTML='<div class="marketing">'+landingNav()+'<div class="loading portal-error"><div class="brand-mark">L</div><h2>'+esc(title)+'</h2>'+(msg?'<p>'+esc(msg)+'</p>':'')+body+'<div class="button-row" style="margin-top:10px;justify-content:center"><a href="/">LoyalLoop Home</a><span>·</span><a href="https://big4digital.com/">Back to Big4Digital</a></div></div>'+landingFooter()+'</div>';
 }
 async function load(){
  if(inviteTok){renderAuthGate('Set your password to activate workspace access.','invite');return}
  if(resetTok){renderAuthGate('Choose a strong new password for your account.','reset');return}
- if(!joinId&&!cardCode&&PATH==='/'){marketingHome();return}
- if(!joinId&&!cardCode&&PATH==='/demo'){marketingDemo();return}
+ if(!joinId&&!cardCode){
+  if(PATH==='/'){marketingHome();return}
+  if(PATH==='/demo'){marketingDemo();return}
+  if(PATH==='/digital-loyalty-cards'){marketingCardTypes();return}
+  if(PATH==='/qr-loyalty-cards'){marketingQrCards();return}
+  if(PATH==='/privacy'){marketingPrivacy();return}
+  if(PATH.startsWith('/industries/')){let slug=PATH.slice('/industries/'.length).toLowerCase();if(INDUSTRIES.some(x=>x.id===slug)){marketingIndustry(slug);return}}
+  if(!['/admin','/wp-admin','/business','/staff'].includes(PATH)){marketingNotFound();return}
+ }
  try{
   let publicMode=!!(joinId||cardCode);
   if(!publicMode){
@@ -85,7 +92,7 @@ function customerForm(b,publicMode=false){return '<form id="'+(publicMode?'publi
 function openJoin(){let b=B(),url=link('join',b.id);modalShow('Customer signup QR','<p class="muted">Customers scan this QR code to enroll in '+esc(b.name)+'.</p><img class="qr big" alt="Signup QR code" src="'+qr(url)+'" style="margin:18px auto"><div class="field"><label>Signup link</label><input readonly value="'+esc(url)+'"></div><div class="button-row"><a class="btn" href="'+esc(url)+'" target="_blank">Open signup</a>'+btn('Copy link','copy','secondary','data-text="'+esc(url)+'"')+btn('Download QR','download-qr','secondary','data-text="'+esc(url)+'"')+'</div>')}
 function cardBody(b,c){let url=link('card',c.code),ref=link('join',b.id,c.code);return pass(b,c)+'<div class="wallet-actions"><button class="wallet" data-act="wallet-info" data-platform="Apple Wallet">Add to Apple Wallet · Preview (Not configured)</button><button class="wallet" data-act="wallet-info" data-platform="Google Wallet">Add to Google Wallet · Preview (Not configured)</button></div><div class="button-row" style="margin-top:15px">'+btn('Copy card link','copy','secondary','data-text="'+esc(url)+'"')+btn('Copy referral link','copy','secondary','data-text="'+esc(ref)+'"')+'</div>'}
 function openCard(id){let c=customers().find(x=>x.id===id);if(!c)return;modalShow(c.name+'’s card',cardBody(B(),c))}
-function renderPublic(){let b=joinId?S.businesses.find(x=>x.id===joinId):null,c=cardCode?S.customers.find(x=>x.code===cardCode):null;if(c)b=S.businesses.find(x=>x.id===c.businessId);app.innerHTML='<main class="customer-view"><div class="brand"><span class="brand-mark">L</span><div>LoyalLoop<small>MEMBER CARD</small></div></div>'+(b?(c?'<div class="card"><h2>Your '+esc(b.name)+' card</h2>'+cardBody(b,c)+'</div>':'<div class="card"><h2>Join '+esc(b.name)+'</h2><p>'+esc(b.program)+' · Collect '+esc(b.unit)+' and unlock '+esc(b.reward)+'.</p>'+customerForm(b,true)+'</div>'):'<section class="card"><h2>Card or business not found</h2><p>Check the QR code and try again.</p></section>')+'<p class="footnote">Digital web loyalty card · <a href="/">Back to homepage</a></p></main>'}
+function renderPublic(){let b=joinId?S.businesses.find(x=>x.id===joinId):null,c=cardCode?S.customers.find(x=>x.code===cardCode):null;if(c)b=S.businesses.find(x=>x.id===c.businessId);app.innerHTML='<main class="customer-view"><div class="brand"><span class="brand-mark">L</span><div>LoyalLoop<small>MEMBER CARD</small></div></div>'+(b?(c?'<div class="card"><h2>Your '+esc(b.name)+' card</h2>'+cardBody(b,c)+'</div>':'<div class="card"><h2>Join '+esc(b.name)+'</h2><p>'+esc(b.program)+' · Collect '+esc(b.unit)+' and unlock '+esc(b.reward)+'.</p>'+customerForm(b,true)+'</div>'):'<section class="card"><h2>Card or business not found</h2><p>Check the QR code and try again.</p></section>')+'<p class="footnote">Digital web loyalty card · <a href="/">LoyalLoop</a> · <a href="/privacy">Privacy</a> · <a href="https://big4digital.com/">Big4Digital</a></p></main>'}
 function readDesign(){let f=$('#designForm');if(f){let fd=new FormData(f);for(let [k,v] of fd)draft[k]=k==='threshold'?Math.max(1,Math.min(500,Number(v)||1)):v;draft.unit=draft.mode==='points'?'points':draft.mode==='visits'?'visits':'stamps';draft.color=/^#[0-9a-f]{6}$/i.test(draft.color)?draft.color:'#234c45';draft.accent=/^#[0-9a-f]{6}$/i.test(draft.accent)?draft.accent:'#eebb86'}}
 function readCampaigns(){let f=$('#campaignForm'),fd=new FormData(f);return {type:'campaigns',businessId:B().id,inactive:fd.has('inactive'),birthday:fd.has('birthday'),referral:fd.has('referral'),nearby:fd.has('nearby'),days:fd.get('days'),bonus:fd.get('bonus'),radius:fd.get('radius')}}
 function findCode(code){let c=customers().find(c=>c.code===code.trim().toUpperCase());if(!c){toast('No matching card in this workspace.',true);return}scanId=c.id;stopCamera();render();toast('Member found: '+c.name)}
