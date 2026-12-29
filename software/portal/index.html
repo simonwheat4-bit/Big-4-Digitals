@@ -1460,6 +1460,36 @@
         gap: 10px;
         flex-wrap: wrap;
       }
+      .b4d-portal-header .nav-item.dropdown {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .b4d-portal-header .dropdown-toggle {
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-family: 'Funnel Display', sans-serif;
+        font-size: 18px;
+        font-weight: 500;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.2s ease;
+      }
+      .b4d-portal-header .dropdown-toggle.active,
+      .b4d-portal-header .dropdown-toggle:hover {
+        color: #FF343B !important;
+      }
+      .b4d-portal-header .dropdown-menu {
+        width: 260px;
+      }
+      .b4d-portal-header .dropdown-menu a {
+        font-family: 'Poppins', sans-serif;
+        font-size: 15px;
+      }
       @media (max-width: 720px) {
         .b4d-sa-grid {
           grid-template-columns: 1fr;
@@ -1481,8 +1511,16 @@
         <a href="/about-us.html">About Us</a>
         <a href="/services.html">Services</a>
         <a href="/our-clients.html">Our Clients</a>
-        <a href="/software/" class="active" style="color: #FF343B;">Software</a>
-        <a href="https://loyalty.big4digital.com/">Loyalty Software</a>
+        <div class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle active" type="button" aria-expanded="false" aria-haspopup="true" style="color: #FF343B;">
+            Software Solutions <span class="nav-arrow">&#9662;</span>
+          </button>
+          <div class="dropdown-menu">
+            <a href="/software/">Clinic &amp; Hospital HMS</a>
+            <a href="https://loyalty.big4digital.com/">Loyalty Software</a>
+            <a href="/software/portal/?sector=CLINIC_HMS" style="border-top: 1px solid rgba(255,255,255,0.08); color: #FF343B; font-weight: 600;">Launch Live Portal &rarr;</a>
+          </div>
+        </div>
         <a href="/blog.html">Blog</a>
         <a href="/contact-us.html">Contact</a>
       </nav>
@@ -1537,27 +1575,33 @@
               <span>Our Clients</span>
             </a>
           </div>
-          <div class="burger-nav-item">
-            <a class="burger-nav-link active" href="/software/">
+          <div class="burger-nav-item has-dropdown">
+            <button class="burger-nav-link burger-accordion-trigger" type="button" aria-expanded="false" style="color: #FF343B;">
               <small>05/</small>
-              <span>Software</span>
-            </a>
-          </div>
-          <div class="burger-nav-item">
-            <a class="burger-nav-link" href="https://loyalty.big4digital.com/">
-              <small>06/</small>
-              <span>Loyalty Software</span>
-            </a>
+              <span>Software Solutions</span>
+              <i class="burger-arrow">&#8964;</i>
+            </button>
+            <div class="burger-submenu">
+              <div class="burger-subitem">
+                <a class="burger-subitem-link" href="/software/">Clinic &amp; Hospital HMS</a>
+              </div>
+              <div class="burger-subitem">
+                <a class="burger-subitem-link" href="https://loyalty.big4digital.com/">Loyalty Software</a>
+              </div>
+              <div class="burger-subitem">
+                <a class="burger-subitem-link" href="/software/portal/?sector=CLINIC_HMS" style="color: #ff343b; font-weight: 600;">Launch Live Portal &rarr;</a>
+              </div>
+            </div>
           </div>
           <div class="burger-nav-item">
             <a class="burger-nav-link" href="/blog.html">
-              <small>07/</small>
+              <small>06/</small>
               <span>Blog</span>
             </a>
           </div>
           <div class="burger-nav-item">
             <a class="burger-nav-link" href="/contact-us.html">
-              <small>08/</small>
+              <small>07/</small>
               <span>Contact</span>
             </a>
           </div>
@@ -1589,6 +1633,26 @@
             document.body.classList.remove('menu-open');
           });
         }
+        document.querySelectorAll('.b4d-portal-header .dropdown-toggle').forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var item = btn.closest('.nav-item.dropdown');
+            if (!item) return;
+            var open = !item.classList.contains('open');
+            item.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+          });
+        });
+        document.querySelectorAll('.burger-accordion-trigger').forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var item = btn.closest('.burger-nav-item');
+            if (!item) return;
+            var open = !item.classList.contains('open');
+            item.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+          });
+        });
       })();
     </script>
 
