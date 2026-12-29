@@ -238,7 +238,18 @@
         align-self: flex-end;
       }
 
-      @media (max-width: 1150px) {
+      @media (max-width: 1360px) {
+        .b4d-portal-header {
+          padding: 15px 26px;
+        }
+        .b4d-portal-header .desktop-nav {
+          gap: 18px;
+        }
+        .b4d-portal-header .desktop-nav a {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 1200px) {
         .b4d-portal-header {
           padding: 14px 20px;
         }
@@ -1217,11 +1228,231 @@
           border-color: #D4D4D8 !important;
           box-shadow: none !important;
         }
-        .b4d-portal-header {
+        .b4d-portal-header,
+        #b4dSuperAdminHub,
+        #b4dSuperAdminBar {
           display: none !important;
         }
         #root {
           padding-top: 0 !important;
+        }
+      }
+
+      /* =========================================================
+         BIG4DIGITAL CENTRAL SUPER ADMIN HUB (CLINIC + LOYALTY)
+         ========================================================= */
+      .b4d-sa-auth-mode {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding-top: 94px !important;
+        padding-bottom: 36px !important;
+        gap: 18px !important;
+      }
+      .b4d-sa-auth-mode .b4d-glass-card {
+        margin: 0 auto !important;
+      }
+      #b4dSuperAdminHub {
+        width: min(920px, 94vw);
+        background: rgba(11, 11, 15, 0.92);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid rgba(255, 52, 59, 0.42);
+        border-radius: 22px;
+        padding: 18px 20px;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78), 0 0 30px rgba(255, 52, 59, 0.14);
+        color: #FFFFFF;
+        box-sizing: border-box;
+      }
+      .b4d-sa-hub-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      }
+      .b4d-sa-hub-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Funnel Display', 'Plus Jakarta Sans', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: #FFFFFF;
+        margin: 0;
+      }
+      .b4d-sa-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #FF343B;
+        box-shadow: 0 0 12px #FF343B;
+        flex-shrink: 0;
+      }
+      .b4d-sa-hub-tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #FCA5A5;
+        background: rgba(255, 52, 59, 0.14);
+        border: 1px solid rgba(255, 52, 59, 0.35);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .b4d-sa-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .b4d-sa-mod {
+        background: rgba(20, 20, 26, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 15px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
+      .b4d-sa-mod:hover {
+        border-color: rgba(255, 52, 59, 0.55);
+      }
+      .b4d-sa-mod-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .b4d-sa-mod-num {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #FF343B;
+      }
+      .b4d-sa-mod-pill {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #D4D4D8;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        padding: 2px 8px;
+      }
+      .b4d-sa-mod h3 {
+        font-family: 'Funnel Display', 'Plus Jakarta Sans', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: #FFFFFF;
+        margin: 4px 0;
+      }
+      .b4d-sa-mod p {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #A1A1AA;
+        margin: 0;
+      }
+      .b4d-sa-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .b4d-hub-btn-red {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: #FF343B;
+        color: #FFFFFF !important;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid #FF343B;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(255, 52, 59, 0.35);
+      }
+      .b4d-hub-btn-red:hover {
+        background: #E0242B;
+        transform: translateY(-1px);
+      }
+      .b4d-hub-btn-dark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 15px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #FFFFFF !important;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .b4d-hub-btn-dark:hover {
+        border-color: #FF343B;
+        color: #FF343B !important;
+      }
+      #b4dSuperAdminBar {
+        position: relative;
+        z-index: 40;
+        background: linear-gradient(90deg, #09090D 0%, #14141B 60%, #1C0D11 100%);
+        border-bottom: 1px solid rgba(255, 52, 59, 0.35);
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        color: #FFFFFF;
+      }
+      .b4d-sa-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .b4d-sa-bar-label {
+        font-family: 'Funnel Display', 'Plus Jakarta Sans', sans-serif;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .b4d-sa-bar-pill-active {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #FFFFFF;
+      }
+      .b4d-sa-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 720px) {
+        .b4d-sa-grid {
+          grid-template-columns: 1fr;
+        }
+        .b4d-sa-auth-mode {
+          padding-top: 82px !important;
         }
       }
     </style>
@@ -1238,6 +1469,7 @@
         <a href="/services.html">Services</a>
         <a href="/our-clients.html">Our Clients</a>
         <a href="/software/" class="active" style="color: #FF343B;">Software</a>
+        <a href="https://loyalty.big4digital.com/">Loyalty Software</a>
         <a href="/blog.html">Blog</a>
         <a href="/contact-us.html">Contact</a>
       </nav>
@@ -1299,14 +1531,20 @@
             </a>
           </div>
           <div class="burger-nav-item">
-            <a class="burger-nav-link" href="/blog.html">
+            <a class="burger-nav-link" href="https://loyalty.big4digital.com/">
               <small>06/</small>
+              <span>Loyalty Software</span>
+            </a>
+          </div>
+          <div class="burger-nav-item">
+            <a class="burger-nav-link" href="/blog.html">
+              <small>07/</small>
               <span>Blog</span>
             </a>
           </div>
           <div class="burger-nav-item">
             <a class="burger-nav-link" href="/contact-us.html">
-              <small>07/</small>
+              <small>08/</small>
               <span>Contact</span>
             </a>
           </div>
@@ -1337,6 +1575,122 @@
             fullscreenMenu.classList.remove('open');
             document.body.classList.remove('menu-open');
           });
+        }
+      })();
+    </script>
+
+    <!-- CENTRAL SUPER ADMIN HUB (CLINIC MANAGEMENT + LOYALTY SOFTWARE) -->
+    <script>
+      (function() {
+        function isSuperAdminView() {
+          var p = (window.location.pathname || '').toLowerCase();
+          var q = (window.location.search || '').toLowerCase();
+          return p.indexOf('super-admin') !== -1 || p.indexOf('/software/portal/admin') !== -1 || q.indexOf('view=super-admin') !== -1;
+        }
+        if (!isSuperAdminView()) return;
+
+        document.title = 'Big4Digital Super Admin Hub — Clinic Management & Loyalty Software';
+
+        function createHubNode() {
+          var hub = document.createElement('section');
+          hub.id = 'b4dSuperAdminHub';
+          hub.setAttribute('aria-label', 'Big4Digital Super Admin Modules');
+          hub.innerHTML = [
+            '<div class="b4d-sa-hub-head">',
+            '  <h2 class="b4d-sa-hub-title"><span class="b4d-sa-dot"></span>Big4Digital Super Admin Hub</h2>',
+            '  <span class="b4d-sa-hub-tag">2 Platform Modules</span>',
+            '</div>',
+            '<div class="b4d-sa-grid">',
+            '  <article class="b4d-sa-mod">',
+            '    <div>',
+            '      <div class="b4d-sa-mod-top">',
+            '        <span class="b4d-sa-mod-num">Module 01</span>',
+            '        <span class="b4d-sa-mod-pill">Clinic HMS Portal</span>',
+            '      </div>',
+            '      <h3>Clinic Management</h3>',
+            '      <p>Manage registered clinics, trials, pricing plans, license keys, and healthcare operations below.</p>',
+            '    </div>',
+            '    <div class="b4d-sa-actions">',
+            '      <button type="button" class="b4d-hub-btn-dark" id="b4dFocusClinicBtn">Open Clinic Management</button>',
+            '    </div>',
+            '  </article>',
+            '  <article class="b4d-sa-mod">',
+            '    <div>',
+            '      <div class="b4d-sa-mod-top">',
+            '        <span class="b4d-sa-mod-num">Module 02</span>',
+            '        <span class="b4d-sa-mod-pill">Separate Secure Auth</span>',
+            '      </div>',
+            '      <h3>Loyalty Software</h3>',
+            '      <p>Manage merchant workspaces, 40 card templates, QR passes, points/rewards, and staff access.</p>',
+            '    </div>',
+            '    <div class="b4d-sa-actions">',
+            '      <a class="b4d-hub-btn-red" id="b4dManageLoyaltyBtn" href="https://loyalty.big4digital.com/admin">Manage Loyalty &rarr;</a>',
+            '      <a class="b4d-hub-btn-dark" href="https://loyalty.big4digital.com/">Open App</a>',
+            '    </div>',
+            '  </article>',
+            '</div>'
+          ].join('');
+          return hub;
+        }
+
+        function createBarNode() {
+          var bar = document.createElement('div');
+          bar.id = 'b4dSuperAdminBar';
+          bar.setAttribute('aria-label', 'Big4Digital Super Admin Module Switcher');
+          bar.innerHTML = [
+            '<div class="b4d-sa-bar-left">',
+            '  <span class="b4d-sa-bar-label"><span class="b4d-sa-dot"></span>Big4Digital Super Admin Hub</span>',
+            '  <span class="b4d-sa-bar-pill-active">Module 01: Clinic Management (Active)</span>',
+            '</div>',
+            '<div class="b4d-sa-bar-actions">',
+            '  <span style="font-size:12px;color:#D4D4D8;">Module 02: Loyalty Software</span>',
+            '  <a class="b4d-hub-btn-red" id="b4dManageLoyaltyBarBtn" href="https://loyalty.big4digital.com/admin">Manage Loyalty &rarr;</a>',
+            '</div>'
+          ].join('');
+          return bar;
+        }
+
+        function syncHub() {
+          var overlay = document.querySelector('.b4d-auth-overlay');
+          var existingHub = document.getElementById('b4dSuperAdminHub');
+          var existingBar = document.getElementById('b4dSuperAdminBar');
+
+          if (overlay) {
+            overlay.classList.add('b4d-sa-auth-mode');
+            if (existingBar) existingBar.remove();
+            if (!existingHub) {
+              var hub = createHubNode();
+              overlay.insertBefore(hub, overlay.firstChild);
+              var focusBtn = document.getElementById('b4dFocusClinicBtn');
+              if (focusBtn) {
+                focusBtn.addEventListener('click', function() {
+                  var card = overlay.querySelector('.b4d-glass-card');
+                  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  var inp = overlay.querySelector('input');
+                  if (inp) inp.focus();
+                });
+              }
+            }
+          } else {
+            if (existingHub) existingHub.remove();
+            var root = document.getElementById('root');
+            if (root && root.children.length > 0 && !existingBar) {
+              document.body.insertBefore(createBarNode(), root);
+            }
+          }
+        }
+
+        var obs = new MutationObserver(function() { syncHub(); });
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function() {
+            syncHub();
+            var r = document.getElementById('root');
+            if (r) obs.observe(r, { childList: true, subtree: true });
+          });
+        } else {
+          syncHub();
+          var r = document.getElementById('root');
+          if (r) obs.observe(r, { childList: true, subtree: true });
         }
       })();
     </script>
