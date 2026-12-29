@@ -34,5 +34,13 @@ index-2.html
 screenshots_qa/
 audit_results*.json
 
+# Loyalty Node.js backend runtime/build artifacts
+node_modules/
+loyalty-app/dist/
+loyalty-app/backups/
+loyalty-app/.env
+loyalty-app/.env.local
+loyalty-app/*.sqlite*
+
 # Temporarily exclude workflow until GitHub token has 'workflow' scope
 .github/workflows/deploy-hostinger.yml

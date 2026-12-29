@@ -6,6 +6,12 @@
 RewriteEngine On
 
 # ----------------------------------------------------------
+# 0. BLOCK PRIVATE NODE.JS BACKEND FOLDER & DOTFILES (.env, .git)
+# ----------------------------------------------------------
+RewriteRule ^loyalty-app(/.*)?$ - [F,NC,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# ----------------------------------------------------------
 # 1. HTTPS REDIRECT
 # ----------------------------------------------------------
 RewriteCond %{HTTPS} !=on
